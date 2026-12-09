@@ -1,0 +1,100 @@
+#!/bin/bash
+set -e
+
+# HSE-COD portable image entrypoint (Phase 1).
+# - With arguments: skip setup and exec them (validation / worker overrides).
+# - Without arguments: prepare storage, resolve SETUP_TOKEN, wait for the
+#   database, optionally migrate, then run Apache in the foreground.
+
+# Argument passthrough (validation / overrides): any explicit command other
+# than the default server command skips setup and is exec'd directly.
+if [ $# -gt 0 ] && [ "$1" != "apache2-foreground" ]; then
+    exec "$@"
+fi
+
+if [ -n "${TZ:-}" ]; then
+    echo "[entrypoint] TZ=${TZ} (application timezone comes from APP_TIMEZONE in Laravel config)"
+else
+    echo "[entrypoint] TZ unset; container default applies (application timezone comes from APP_TIMEZONE)"
+fi
+
+# Apache ServerName from APP_FQDN (default localhost already in the vhost).
+if [ -n "${APP_FQDN:-}" ]; then
+    sed -i "s/^ServerName .*/ServerName ${APP_FQDN}/" /etc/apache2/sites-available/000-default.conf
+    echo "[entrypoint] ServerName set from APP_FQDN=${APP_FQDN}"
+fi
+
+APP_ROOT=/var/www/html
+cd "${APP_ROOT}"
+
+# --- Storage skeleton (the app_storage volume may be empty on first run) ---
+mkdir -p \
+    storage/app/private/cods \
+    storage/app/public \
+    storage/framework/cache/data \
+    storage/framework/sessions \
+    storage/framework/views \
+    storage/logs \
+    bootstrap/cache
+touch storage/logs/laravel.log
+chown -R www-data:www-data storage bootstrap/cache || true
+chmod -R u+rwX,go+rX storage bootstrap/cache || true
+
+# --- SETUP_TOKEN (Phase 3 wizard will consume it) ---------------------------
+TOKEN_FILE="${APP_ROOT}/storage/app/setup_token.txt"
+if [ -z "${SETUP_TOKEN:-}" ]; then
+    if [ -s "${TOKEN_FILE}" ]; then
+        SETUP_TOKEN="$(cat "${TOKEN_FILE}")"
+        export SETUP_TOKEN
+        echo "[entrypoint] Reusing persisted SETUP_TOKEN from ${TOKEN_FILE}"
+    else
+        SETUP_TOKEN="$(openssl rand -hex 16)"
+        export SETUP_TOKEN
+        printf '%s\n' "${SETUP_TOKEN}" > "${TOKEN_FILE}"
+        chmod 600 "${TOKEN_FILE}" || true
+        chown www-data:www-data "${TOKEN_FILE}" || true
+        echo "SETUP_TOKEN=${SETUP_TOKEN}"
+        echo "[entrypoint] Generated SETUP_TOKEN and persisted it to ${TOKEN_FILE} (value printed once above)"
+    fi
+fi
+
+# --- Database wait + migrations ----------------------------------------------
+if [ -z "${DB_HOST:-}" ]; then
+    echo "[entrypoint] WARNING: DB_HOST is unset; skipping database wait and migrations. Apache will start without a database connection."
+else
+    echo "[entrypoint] Waiting for database ${DB_HOST}:${DB_PORT:-3306}/${DB_DATABASE:-} ..."
+    DB_READY=0
+    for attempt in $(seq 1 30); do
+        if php -r '
+            $h = getenv("DB_HOST"); $p = getenv("DB_PORT") ?: "3306";
+            $d = getenv("DB_DATABASE") ?: ""; $u = getenv("DB_USERNAME") ?: "";
+            $pw = getenv("DB_PASSWORD") ?: "";
+            try {
+                new PDO("mysql:host=$h;port=$p;dbname=$d", $u, $pw, array(PDO::ATTR_TIMEOUT => 3));
+                exit(0);
+            } catch (Exception $e) { fwrite(STDERR, $e->getMessage()); exit(1); }
+        ' 2>/dev/null; then
+            DB_READY=1
+            echo "[entrypoint] Database reachable (attempt ${attempt})."
+            break
+        fi
+        sleep 2
+    done
+    if [ "${DB_READY}" != "1" ]; then
+        echo "[entrypoint] ERROR: database unreachable after ~60s; exiting." >&2
+        exit 1
+    fi
+
+    if [ "${RUN_MIGRATIONS:-true}" != "false" ]; then
+        echo "[entrypoint] Running migrations (RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}) ..."
+        php artisan migrate --force
+    else
+        echo "[entrypoint] RUN_MIGRATIONS=false; skipping migrations."
+    fi
+fi
+
+# Setup-completion detection (redirect to the wizard when setup is not done)
+# arrives in Phase 3; Phase 1 always serves the application directly.
+echo "[entrypoint] setup_completed detection arrives in Phase 3"
+
+exec docker-php-entrypoint apache2-foreground
