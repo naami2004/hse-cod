@@ -6,6 +6,7 @@ use App\Jobs\SendCodNotificationJob;
 use App\Models\Cod;
 use App\Models\LaureatePeriod;
 use App\Models\User;
+use App\Support\Branding;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -29,25 +30,30 @@ class CodNotificationMail extends Mailable
 
     public function envelope(): Envelope
     {
+        $replacements = [
+            'company' => Branding::company(),
+            'app' => Branding::appName(),
+        ];
+
         $subject = match ($this->type) {
             SendCodNotificationJob::TYPE_CREATOR_STATUS => __('cod.notifications.status_subject', [
                 'number' => $this->cod->number,
                 'from' => $this->statusLabel($this->fromCode),
                 'to' => $this->statusLabel($this->toCode),
-            ]),
+            ] + $replacements),
             SendCodNotificationJob::TYPE_INSPECTORS_CREATED => __('cod.notifications.created_inspectors_subject', [
                 'number' => $this->cod->number,
-            ]),
+            ] + $replacements),
             SendCodNotificationJob::TYPE_ADMINS_CLOSED => __('cod.notifications.closed_admins_subject', [
                 'number' => $this->cod->number,
-            ]),
+            ] + $replacements),
             SendCodNotificationJob::TYPE_LAUREATE_THANKS => __('cod.notifications.laureate_thanks_subject', [
                 'number' => $this->cod->number,
                 'period' => $this->periodLabel(),
-            ]),
+            ] + $replacements),
             default => __('cod.notifications.created_creator_subject', [
                 'number' => $this->cod->number,
-            ]),
+            ] + $replacements),
         };
 
         return new Envelope(
@@ -75,6 +81,8 @@ class CodNotificationMail extends Mailable
                 'rank' => $this->rank,
                 'rankLabel' => $this->rankLabel(),
                 'url' => route('cods.show', $this->cod),
+                'companyName' => Branding::company(),
+                'appName' => Branding::appName(),
                 'rtl' => app()->getLocale() === 'ar',
             ],
         );

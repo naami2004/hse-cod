@@ -2,11 +2,11 @@
 
 return [
     'app' => [
-        'name' => 'GTFT HSE-COD',
+        'name' => ':company :app',
         'tagline' => "Carte d'observation des dangers",
-        'company' => 'GTFT',
-        'footer' => 'GTFT — Département HSE',
-        'copyright' => '© :year GTFT. Tous droits réservés.',
+        'company' => ':company',
+        'footer' => ':company — Département HSE',
+        'copyright' => '© :year :company. Tous droits réservés.',
     ],
 
     'nav' => [

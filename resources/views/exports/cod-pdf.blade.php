@@ -59,7 +59,7 @@
     <tr>
         <td class="logo">
             @if ($logo)
-                <img src="{{ $logo['src'] }}" alt="GTFT" width="{{ $logo['width'] }}mm" height="{{ $logo['height'] }}mm" style="width: {{ $logo['width'] }}mm; height: {{ $logo['height'] }}mm;">
+                <img src="{{ $logo['src'] }}" alt="{{ \App\Support\Branding::company() }}" width="{{ $logo['width'] }}mm" height="{{ $logo['height'] }}mm" style="width: {{ $logo['width'] }}mm; height: {{ $logo['height'] }}mm;">
             @endif
         </td>
         <td>

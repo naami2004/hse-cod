@@ -13,6 +13,10 @@ class AppSetting extends Model
 
     public const KEY_COD_NUMBER_PATTERN = 'cod_number_pattern';
 
+    public const KEY_COMPANY_NAME = 'company_name';
+
+    public const KEY_APP_NAME = 'app_name';
+
     public const KEY_COMPANY_LOGO_PATH = 'company_logo_path';
 
     public const KEY_DEFAULT_THEME = 'default_theme';

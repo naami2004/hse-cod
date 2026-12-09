@@ -2,11 +2,11 @@
 
 return [
     'app' => [
-        'name' => 'GTFT HSE-COD',
+        'name' => ':company :app',
         'tagline' => 'Hazard observation card',
-        'company' => 'GTFT',
-        'footer' => 'GTFT — HSE Department',
-        'copyright' => '© :year GTFT. All rights reserved.',
+        'company' => ':company',
+        'footer' => ':company — HSE Department',
+        'copyright' => '© :year :company. All rights reserved.',
     ],
 
     'nav' => [

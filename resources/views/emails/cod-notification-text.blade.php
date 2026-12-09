@@ -1,4 +1,4 @@
-GTFT HSE-COD
+{{ $companyName }} {{ $appName }}
 {{ $type === 'creator_status'
     ? __('cod.notifications.status_line', ['number' => $cod->number, 'from' => $fromLabel, 'to' => $toLabel])
     : ($type === 'inspectors_created'
@@ -16,4 +16,4 @@ GTFT HSE-COD
 
 {{ __('cod.notifications.view_cod') }} : {{ $url }}
 
-{{ __('cod.notifications.footer') }}
+{{ __('cod.notifications.footer', ['company' => $companyName, 'app' => $appName]) }}

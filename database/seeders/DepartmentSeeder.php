@@ -27,7 +27,7 @@ class DepartmentSeeder extends Seeder
         ['code' => 'MN', 'name_fr' => 'MN', 'name_en' => 'MN', 'name_ar' => 'MN', 'sort_order' => 11],
         ['code' => 'TN', 'name_fr' => 'TN', 'name_en' => 'TN', 'name_ar' => 'TN', 'sort_order' => 12],
         ['code' => 'LOG', 'name_fr' => 'LOG', 'name_en' => 'LOG', 'name_ar' => 'LOG', 'sort_order' => 13],
-        ['code' => 'PJTFT2', 'name_fr' => 'PJTFT2', 'name_en' => 'PJTFT2', 'name_ar' => 'PJTFT2', 'sort_order' => 14],
+        ['code' => 'PROJECT', 'name_fr' => 'Projet', 'name_en' => 'Project', 'name_ar' => 'Project', 'sort_order' => 14],
         ['code' => 'CATERING', 'name_fr' => 'Catering', 'name_en' => 'Catering', 'name_ar' => 'التموين', 'sort_order' => 15],
         ['code' => 'AUTRE', 'name_fr' => 'Autre', 'name_en' => 'Other', 'name_ar' => 'أخرى', 'sort_order' => 16],
     ];

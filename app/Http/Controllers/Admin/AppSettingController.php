@@ -45,6 +45,12 @@ class AppSettingController extends Controller
             AppSetting::KEY_NOTIFY_INSPECTORS => ['sometimes', 'boolean'],
             AppSetting::KEY_NOTIFY_ADMINS => ['sometimes', 'boolean'],
             AppSetting::KEY_NOTIFY_LAUREATE_THANKS => ['sometimes', 'boolean'],
+            // Branding names are optional: when submitted they replace the
+            // config fallback; an empty value stores '' and the fallback
+            // (config/cod.php) applies again. Absent keys leave any stored
+            // value untouched, so older forms keep working.
+            AppSetting::KEY_COMPANY_NAME => ['sometimes', 'nullable', 'string', 'max:100'],
+            AppSetting::KEY_APP_NAME => ['sometimes', 'nullable', 'string', 'max:100'],
             'company_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
         ]);
 
@@ -73,6 +79,12 @@ class AppSettingController extends Controller
                 AppSetting::KEY_NOTIFY_ADMINS => $request->boolean(AppSetting::KEY_NOTIFY_ADMINS) ? '1' : '0',
                 AppSetting::KEY_NOTIFY_LAUREATE_THANKS => $request->boolean(AppSetting::KEY_NOTIFY_LAUREATE_THANKS) ? '1' : '0',
             ];
+
+            foreach ([AppSetting::KEY_COMPANY_NAME, AppSetting::KEY_APP_NAME] as $brandingKey) {
+                if (array_key_exists($brandingKey, $validated)) {
+                    $values[$brandingKey] = trim((string) ($validated[$brandingKey] ?? ''));
+                }
+            }
 
             if ($logoPath !== null) {
                 $values[AppSetting::KEY_COMPANY_LOGO_PATH] = $logoPath;

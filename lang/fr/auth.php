@@ -4,9 +4,9 @@ return [
     'login' => [
         'meta_title' => 'Connexion',
         'title' => 'Connexion',
-        'subtitle' => 'Accédez à votre espace GTFT HSE-COD avec votre compte GTFT.',
-        'account' => 'Compte GTFT',
-        'account_help' => 'Votre identifiant de domaine GTFT.',
+        'subtitle' => 'Accédez à votre espace :company :app avec votre compte :company.',
+        'account' => 'Compte :company',
+        'account_help' => 'Votre identifiant de domaine :company.',
         'password' => 'Mot de passe',
         'submit' => 'Se connecter',
         'submitting' => 'Connexion en cours…',
@@ -15,9 +15,9 @@ return [
         'anonymous_text' => "Déclarez une observation HSE de façon anonyme. Aucune identité n'est enregistrée.",
         'anonymous_cta' => 'Reporter anonymement',
         'brand_title' => "Carte d'observation des dangers",
-        'brand_text' => 'Déclarez, suivez et clôturez les observations HSE des sites GTFT.',
+        'brand_text' => 'Déclarez, suivez et clôturez les observations HSE des sites :company.',
         'slogan' => "La sécurité c'est pour chacun d'entre nous ! Ensemble vers le ZERO ACCIDENT",
-        'notice' => 'Accès réservé aux comptes GTFT autorisés. La connexion est sécurisée et journalisée.',
+        'notice' => 'Accès réservé aux comptes :company autorisés. La connexion est sécurisée et journalisée.',
     ],
 
     'logout' => [

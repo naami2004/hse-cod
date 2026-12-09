@@ -42,7 +42,7 @@ COPY . .
 
 # Neutral placeholder branding at build time (real logo stays replaceable
 # through the existing admin logo upload once the app is configured).
-COPY docker/generic-logo.svg public/images/gtft-logo.svg
+COPY docker/generic-logo.svg public/images/company-logo.svg
 COPY docker/generic-logo.svg public/favicon.svg
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf

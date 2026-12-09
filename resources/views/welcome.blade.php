@@ -9,9 +9,9 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <meta http-equiv="refresh" content="0; url={{ url('/login') }}">
-    <title>GTFT HSE-COD</title>
+    <title>{{ \App\Support\Branding::fullName() }}</title>
 </head>
 <body>
-    <p><a href="{{ url('/login') }}">GTFT HSE-COD</a></p>
+    <p><a href="{{ url('/login') }}">{{ \App\Support\Branding::fullName() }}</a></p>
 </body>
 </html>

@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="{{ app()->getLocale() }}" dir="{{ $rtl ? 'rtl' : 'ltr' }}">
 <body style="font-family: Arial, sans-serif; color: #212529; margin: 16px;">
-    <h2 style="color: #1f3864;">GTFT HSE-COD</h2>
+    <h2 style="color: #1f3864;">{{ $companyName }} {{ $appName }}</h2>
 
     <p>{{ __('cod.notifications.department_assigned_line', ['number' => $cod->number, 'department' => $department->displayName()]) }}</p>
 
@@ -15,6 +15,6 @@
     @if ($linkUrl)
         <p><a href="{{ $linkUrl }}">{{ __('cod.notifications.department_link_line', ['url' => $linkUrl]) }}</a></p>
     @endif
-    <p style="color:#595959; font-size: 12px;">{{ __('cod.notifications.footer') }}</p>
+    <p style="color:#595959; font-size: 12px;">{{ __('cod.notifications.footer', ['company' => $companyName, 'app' => $appName]) }}</p>
 </body>
 </html>

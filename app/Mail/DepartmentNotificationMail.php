@@ -4,6 +4,7 @@ namespace App\Mail;
 
 use App\Models\Cod;
 use App\Models\Department;
+use App\Support\Branding;
 use Illuminate\Bus\Queueable;
 use Illuminate\Mail\Mailable;
 use Illuminate\Mail\Mailables\Address;
@@ -36,6 +37,8 @@ class DepartmentNotificationMail extends Mailable
             subject: __('cod.notifications.department_assigned_subject', [
                 'number' => $this->cod->number,
                 'department' => $this->department->displayName(),
+                'company' => Branding::company(),
+                'app' => Branding::appName(),
             ]),
         );
     }
@@ -49,6 +52,8 @@ class DepartmentNotificationMail extends Mailable
                 'cod' => $this->cod,
                 'department' => $this->department,
                 'linkUrl' => $this->linkUrl,
+                'companyName' => Branding::company(),
+                'appName' => Branding::appName(),
                 'rtl' => app()->getLocale() === 'ar',
             ],
         );

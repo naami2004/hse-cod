@@ -8,9 +8,9 @@
         $documentTitle = trim(strip_tags((string) $__env->yieldContent('page-title')));
     }
 @endphp
-<title>{{ $documentTitle !== '' ? $documentTitle.' - ' : '' }}{{ __('ui.app.name') }}</title>
+<title>{{ $documentTitle !== '' ? $documentTitle.' - ' : '' }}{{ \App\Support\Branding::fullName() }}</title>
 <link rel="icon" href="{{ asset('favicon.svg') }}" type="image/svg+xml">
-<link rel="alternate icon" href="{{ asset('images/gtft-logo.svg') }}" type="image/svg+xml">
+<link rel="alternate icon" href="{{ asset('images/company-logo.svg') }}" type="image/svg+xml">
 
 {{-- Apply the stored theme before the first paint to avoid a colour flash. --}}
 <script>

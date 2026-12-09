@@ -9,6 +9,16 @@
             @csrf
             @method('PUT')
 
+            <x-form.input name="company_name"
+                :label="__('admin.settings_page.company_name')"
+                :value="$settings['company_name'] ?? ''"
+                :maxlength="100" />
+
+            <x-form.input name="app_name"
+                :label="__('admin.settings_page.app_name')"
+                :value="$settings['app_name'] ?? ''"
+                :maxlength="100" />
+
             <x-form.input name="cod_number_pattern"
                 :label="__('admin.settings_page.cod_number_pattern')"
                 :value="$settings['cod_number_pattern'] ?? config('cod.number.pattern')"

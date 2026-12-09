@@ -20,9 +20,9 @@ class LdapLoginTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const DN_ADMINS = 'CN=HSE_App_Admins,OU=Installations,OU=Dep IT,OU=GTFT-SIEGE,DC=gtft,DC=dz';
+    private const DN_ADMINS = 'CN=HSE_App_Admins,DC=example,DC=local';
 
-    private const DN_INSPECTORS = 'CN=HSE_App_Inspectors,OU=Installations,OU=Dep IT,OU=GTFT-SIEGE,DC=gtft,DC=dz';
+    private const DN_INSPECTORS = 'CN=HSE_App_Inspectors,DC=example,DC=local';
 
     public function test_a_directory_login_creates_the_user_with_the_mapped_role_and_display_fields(): void
     {
@@ -30,7 +30,7 @@ class LdapLoginTest extends TestCase
             guid: '11111111-1111-1111-1111-111111111111',
             username: 'j.doe',
             displayName: 'Jane Doe',
-            email: 'jane.doe@gtft.dz',
+            email: 'jane.doe@example.com',
             department: 'HSE',
             service: 'HSE Division',
             groups: [self::DN_ADMINS],
@@ -48,7 +48,7 @@ class LdapLoginTest extends TestCase
         $this->assertAuthenticatedAs($user);
         $this->assertSame('j.doe', $user->username);
         $this->assertSame('Jane Doe', $user->display_name);
-        $this->assertSame('jane.doe@gtft.dz', $user->email);
+        $this->assertSame('jane.doe@example.com', $user->email);
         $this->assertSame('HSE Division', $user->service);
         $this->assertSame(UserRole::Admin, $user->role);
         $this->assertSame(Department::query()->where('code', 'HSE')->value('id'), $user->department_id);
@@ -61,7 +61,7 @@ class LdapLoginTest extends TestCase
             guid: '22222222-2222-2222-2222-222222222222',
             username: 's.benali',
             displayName: 'Samir Benali',
-            email: 'samir.benali@gtft.dz',
+            email: 'samir.benali@example.com',
             groups: [self::DN_INSPECTORS],
         );
 
@@ -90,7 +90,7 @@ class LdapLoginTest extends TestCase
             guid: '33333333-3333-3333-3333-333333333333',
             username: 'nobody',
             displayName: 'No Body',
-            groups: ['CN=Domain Users,DC=gtft,DC=dz'],
+            groups: ['CN=Domain Users,DC=example,DC=local'],
         );
 
         $this->fakeDirectory($identity);

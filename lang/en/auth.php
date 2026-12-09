@@ -4,9 +4,9 @@ return [
     'login' => [
         'meta_title' => 'Sign in',
         'title' => 'Sign in',
-        'subtitle' => 'Access your GTFT HSE-COD workspace with your GTFT account.',
-        'account' => 'GTFT account',
-        'account_help' => 'Your GTFT domain identifier.',
+        'subtitle' => 'Access your :company :app workspace with your :company account.',
+        'account' => ':company account',
+        'account_help' => 'Your :company domain identifier.',
         'password' => 'Password',
         'submit' => 'Sign in',
         'submitting' => 'Signing in…',
@@ -15,9 +15,9 @@ return [
         'anonymous_text' => 'Report an HSE observation anonymously. No identity is stored.',
         'anonymous_cta' => 'Report anonymously',
         'brand_title' => 'Hazard observation card',
-        'brand_text' => 'Report, track and close HSE observations across GTFT sites.',
+        'brand_text' => 'Report, track and close HSE observations across :company sites.',
         'slogan' => "Safety is everyone's business! Together towards ZERO ACCIDENT",
-        'notice' => 'Access is restricted to authorised GTFT accounts. Sign-in is secure and logged.',
+        'notice' => 'Access is restricted to authorised :company accounts. Sign-in is secure and logged.',
     ],
 
     'logout' => [

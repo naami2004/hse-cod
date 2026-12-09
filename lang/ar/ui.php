@@ -2,11 +2,11 @@
 
 return [
     'app' => [
-        'name' => 'GTFT HSE-COD',
+        'name' => ':company :app',
         'tagline' => 'بطاقة رصد المخاطر',
-        'company' => 'GTFT',
-        'footer' => 'GTFT — قسم الصحة والسلامة والبيئة',
-        'copyright' => '© :year GTFT. جميع الحقوق محفوظة.',
+        'company' => ':company',
+        'footer' => ':company — قسم الصحة والسلامة والبيئة',
+        'copyright' => '© :year :company. جميع الحقوق محفوظة.',
     ],
 
     'nav' => [

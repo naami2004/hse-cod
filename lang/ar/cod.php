@@ -102,7 +102,7 @@ return [
     ],
 
     'notifications' => [
-        'created_creator_subject' => 'تم إنشاء البطاقة :number — GTFT HSE-COD',
+        'created_creator_subject' => 'تم إنشاء البطاقة :number — :company :app',
         'created_creator_line' => 'تم تسجيل ملاحظتك تحت الرقم :number. سيتولى قسم HSE معالجتها.',
         'status_subject' => 'البطاقة :number: :from ← :to',
         'status_line' => 'تغيّرت حالة بطاقتك :number من ":from" إلى ":to".',
@@ -110,16 +110,16 @@ return [
         'created_inspectors_line' => 'تم التصريح ببطاقة جديدة (:number) وهي بانتظار المعالجة من قبل HSE.',
         'closed_admins_subject' => 'تم إغلاق البطاقة :number',
         'closed_admins_line' => 'تم للتو إغلاق البطاقة :number وتوقيعها.',
-        'laureate_thanks_subject' => 'شكرًا لك! بطاقتك :number فائزة (:period) — GTFT HSE-COD',
+        'laureate_thanks_subject' => 'شكرًا لك! بطاقتك :number فائزة (:period) — :company :app',
         'laureate_thanks_line' => 'تهانينا :winner! تم اختيار بطاقتك :number :rank لفترة :period. شكرًا لمساهمتك في السلامة.',
-        'department_assigned_subject' => 'البطاقة :number مُعيّنة لـ :department — GTFT HSE-COD',
+        'department_assigned_subject' => 'البطاقة :number مُعيّنة لـ :department — :company :app',
         'department_assigned_line' => 'تم تعيين البطاقة :number لقسمكم (:department) وتتطلب معالجتكم.',
         'department_link_line' => 'يمكنكم عرض هذه البطاقة وإدخال إجراءاتكم هنا: :url',
         'cod_number' => 'رقم البطاقة',
         'cod_type' => 'النوع',
         'cod_site' => 'الموقع',
         'view_cod' => 'عرض البطاقة',
-        'footer' => 'GTFT HSE-COD — قسم HSE. هذه رسالة تلقائية، يرجى عدم الرد عليها.',
+        'footer' => ':company :app — قسم HSE. هذه رسالة تلقائية، يرجى عدم الرد عليها.',
     ],
 
     'list' => [

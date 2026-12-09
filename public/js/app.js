@@ -1,4 +1,4 @@
-/* GTFT HSE-COD — application scripts (no build step, no dependencies). */
+/* HSE-COD — application scripts (no build step, no dependencies). */
 (function () {
     'use strict';
 

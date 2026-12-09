@@ -4,6 +4,7 @@ namespace App\Services;
 
 use App\Models\AppSetting;
 use App\Models\Cod;
+use App\Support\Branding;
 use Illuminate\Support\Facades\File;
 use Illuminate\Support\Facades\Storage;
 use Mpdf\Mpdf;
@@ -58,7 +59,7 @@ final class ExportService
         ]);
 
         $mpdf->SetTitle((string) $cod->number);
-        $mpdf->SetAuthor('GTFT');
+        $mpdf->SetAuthor(Branding::company());
         $mpdf->WriteHTML($html);
 
         return response($mpdf->Output($this->filename($cod, 'pdf'), Destination::STRING_RETURN), 200, [

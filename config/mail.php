@@ -43,15 +43,15 @@ return [
             // plus opportunistic STARTTLS when the server advertises it.
             'scheme' => env('MAIL_SCHEME', env('MAIL_ENCRYPTION') === 'ssl' ? 'smtps' : 'smtp'),
             'url' => env('MAIL_URL'),
-            'host' => env('MAIL_HOST', 'webmail.gtft.dz'),
+            'host' => env('MAIL_HOST', 'localhost'),
             'port' => env('MAIL_PORT', 25),
             // No authentication by default (internal relay): leave empty
             // unless the SMTP server requires credentials.
             'username' => env('MAIL_USERNAME'),
             'password' => env('MAIL_PASSWORD'),
             // Opportunistic STARTTLS (on by default) and peer verification.
-            // The production internal relay answers with a certificate from
-            // the GTFT CA, which PHP does not trust, so production sets
+            // An internal relay may answer with a certificate from an
+            // internal CA, which PHP does not trust, so production may set
             // MAIL_AUTO_TLS=false for this unauthenticated internal relay.
             'auto_tls' => env('MAIL_AUTO_TLS', true),
             'verify_peer' => env('MAIL_VERIFY_PEER', true),
@@ -119,8 +119,8 @@ return [
     */
 
     'from' => [
-        'address' => env('MAIL_FROM_ADDRESS', 'HSE-COD@gtft.dz'),
-        'name' => env('MAIL_FROM_NAME', 'GTFT HSE-COD'),
+        'address' => env('MAIL_FROM_ADDRESS', 'hse-cod@example.com'),
+        'name' => env('MAIL_FROM_NAME', env('APP_NAME', 'HSE-COD')),
     ],
 
 ];

@@ -74,7 +74,7 @@
     </nav>
 
     <div class="hse-sidebar__footer">
-        <span class="d-none d-lg-inline">{{ __('ui.app.company') }}</span>
+        <span class="d-none d-lg-inline">{{ \App\Support\Branding::company() }}</span>
         <button type="button" class="btn hse-icon-btn hse-help-btn ms-auto" data-bs-toggle="modal" data-bs-target="#helpModal"
             aria-label="{{ __('ui.header.help') }}" title="{{ __('ui.header.help') }}">
             <i class="bi bi-question-circle" aria-hidden="true"></i>

@@ -1,4 +1,4 @@
-# GTFT HSE-COD
+# HSE-COD
 
 > **Health, Safety & Environment - Observation Cards (COD)**
 
@@ -6,7 +6,7 @@ A Laravel-based platform for managing workplace safety observations, with built-
 
 ## Overview
 
-GTFT HSE-COD is a web application designed to:
+HSE-COD is a web application designed to:
 
 - Record and track health, safety, and environmental observations (CODs)
 - Enforce a structured workflow from creation to closure
@@ -75,4 +75,4 @@ See `docs/operations.md` for hardening recommendations.
 
 ## License
 
-GTFT proprietary. All rights reserved.
+All rights reserved. This software is provided as-is for internal use by the deploying organisation.

@@ -102,7 +102,7 @@ return [
     ],
 
     'notifications' => [
-        'created_creator_subject' => 'COD :number créée — GTFT HSE-COD',
+        'created_creator_subject' => 'COD :number créée — :company :app',
         'created_creator_line' => 'Votre observation a été enregistrée sous le numéro :number. Le département HSE la prend en charge.',
         'status_subject' => 'COD :number : :from → :to',
         'status_line' => 'Le statut de votre COD :number est passé de « :from » à « :to ».',
@@ -110,16 +110,16 @@ return [
         'created_inspectors_line' => 'Une nouvelle COD (:number) a été déclarée et attend un traitement HSE.',
         'closed_admins_subject' => 'COD :number clôturée',
         'closed_admins_line' => 'La COD :number vient d’être clôturée et signée.',
-        'laureate_thanks_subject' => 'Merci ! Votre COD :number est lauréate (:period) — GTFT HSE-COD',
+        'laureate_thanks_subject' => 'Merci ! Votre COD :number est lauréate (:period) — :company :app',
         'laureate_thanks_line' => 'Félicitations :winner ! Votre COD :number a été élue :rank de la période :period. Merci pour votre contribution à la sécurité.',
-        'department_assigned_subject' => 'COD :number affectée à :department — GTFT HSE-COD',
+        'department_assigned_subject' => 'COD :number affectée à :department — :company :app',
         'department_assigned_line' => 'La COD :number a été affectée à votre département (:department) et requiert votre traitement.',
         'department_link_line' => 'Vous pouvez consulter cette COD et saisir vos actions ici : :url',
         'cod_number' => 'N° de COD',
         'cod_type' => 'Type',
         'cod_site' => 'Site',
         'view_cod' => 'Voir la COD',
-        'footer' => 'GTFT HSE-COD — Département HSE. Ceci est un message automatique, merci de ne pas y répondre.',
+        'footer' => ':company :app — Département HSE. Ceci est un message automatique, merci de ne pas y répondre.',
     ],
 
     'list' => [

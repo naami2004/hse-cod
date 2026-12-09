@@ -35,7 +35,7 @@
         <a class="hse-brand" href="{{ $homeUrl }}">
             <x-company-logo />
             <span class="hse-brand__text">
-                <span class="hse-brand__name">{{ __('ui.app.name') }}</span>
+                <span class="hse-brand__name">{{ \App\Support\Branding::fullName() }}</span>
                 <span class="hse-brand__tagline d-none d-md-block">{{ __('ui.app.tagline') }}</span>
             </span>
         </a>

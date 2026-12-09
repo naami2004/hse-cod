@@ -17,11 +17,11 @@ class AdGroupRoleTest extends TestCase
 {
     use RefreshDatabase;
 
-    private const DN_USERS = 'CN=HSE_App_Users,OU=Installations,OU=Dep IT,OU=GTFT-SIEGE,DC=gtft,DC=dz';
+    private const DN_USERS = 'CN=HSE_App_Users,DC=example,DC=local';
 
-    private const DN_INSPECTORS = 'CN=HSE_App_Inspectors,OU=Installations,OU=Dep IT,OU=GTFT-SIEGE,DC=gtft,DC=dz';
+    private const DN_INSPECTORS = 'CN=HSE_App_Inspectors,DC=example,DC=local';
 
-    private const DN_ADMINS = 'CN=HSE_App_Admins,OU=Installations,OU=Dep IT,OU=GTFT-SIEGE,DC=gtft,DC=dz';
+    private const DN_ADMINS = 'CN=HSE_App_Admins,DC=example,DC=local';
 
     public function test_the_seeder_writes_exactly_the_three_authoritative_dns(): void
     {
@@ -119,6 +119,6 @@ class AdGroupRoleTest extends TestCase
         $resolver = new LdapRoleResolver;
 
         $this->assertNull($resolver->resolve([]));
-        $this->assertNull($resolver->resolve(['Domain Users', 'CN=Another_Group,DC=gtft,DC=dz']));
+        $this->assertNull($resolver->resolve(['Domain Users', 'CN=Another_Group,DC=example,DC=local']));
     }
 }

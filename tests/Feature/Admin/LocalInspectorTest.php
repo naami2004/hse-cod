@@ -31,7 +31,7 @@ class LocalInspectorTest extends TestCase
         return array_merge([
             'username' => 'loc.inspector',
             'display_name' => 'Local Inspector',
-            'email' => 'loc.inspector@gtft.dz',
+            'email' => 'loc.inspector@example.com',
             'department_id' => Department::query()->where('code', 'MN')->value('id'),
             'password' => $this->password,
             'password_confirmation' => $this->password,
@@ -65,7 +65,7 @@ class LocalInspectorTest extends TestCase
 
         $this->assertSame($admin->getKey(), $audit->actor_user_id);
         $this->assertSame('loc.inspector', $audit->new_values['username'] ?? null);
-        $this->assertSame('loc.inspector@gtft.dz', $audit->new_values['email'] ?? null);
+        $this->assertSame('loc.inspector@example.com', $audit->new_values['email'] ?? null);
         $this->assertSame('hse_inspector', $audit->new_values['role'] ?? null);
         $this->assertArrayNotHasKey('password', $audit->new_values ?? []);
         $this->assertStringNotContainsString($this->password, (string) json_encode($audit->new_values));
@@ -107,7 +107,7 @@ class LocalInspectorTest extends TestCase
             ->from(route('admin.users.local-inspectors.create'))
             ->post(route('admin.users.local-inspectors.store'), $this->validPayload([
                 'username' => 'ExistingAD',
-                'email' => 'other@gtft.dz',
+                'email' => 'other@example.com',
             ]))
             ->assertRedirect(route('admin.users.local-inspectors.create'))
             ->assertSessionHasErrors('username');
@@ -154,7 +154,7 @@ class LocalInspectorTest extends TestCase
     {
         $inspector = User::factory()->localInspector()->create([
             'username' => 'loc.inspector',
-            'email' => 'loc.inspector@gtft.dz',
+            'email' => 'loc.inspector@example.com',
         ]);
 
         $this->from(route('login'))
@@ -171,7 +171,7 @@ class LocalInspectorTest extends TestCase
     {
         User::factory()->localInspector()->create([
             'username' => 'loc.inspector',
-            'email' => 'loc.inspector@gtft.dz',
+            'email' => 'loc.inspector@example.com',
         ]);
 
         $this->from(route('login'))
@@ -189,7 +189,7 @@ class LocalInspectorTest extends TestCase
     {
         User::factory()->localInspector()->inactive()->create([
             'username' => 'loc.inspector',
-            'email' => 'loc.inspector@gtft.dz',
+            'email' => 'loc.inspector@example.com',
         ]);
 
         $this->from(route('login'))
@@ -342,7 +342,7 @@ class LocalInspectorTest extends TestCase
         $inspector = User::factory()->localInspector()->create([
             'username' => 'loc.inspector.delete',
             'display_name' => 'Delete Me',
-            'email' => 'loc.delete@gtft.dz',
+            'email' => 'loc.delete@example.com',
         ]);
         $hash = $inspector->password;
 
@@ -364,7 +364,7 @@ class LocalInspectorTest extends TestCase
         $this->assertSame($inspector->getKey(), $audit->new_values['id'] ?? null);
         $this->assertSame('loc.inspector.delete', $audit->new_values['username'] ?? null);
         $this->assertSame('Delete Me', $audit->new_values['display_name'] ?? null);
-        $this->assertSame('loc.delete@gtft.dz', $audit->new_values['email'] ?? null);
+        $this->assertSame('loc.delete@example.com', $audit->new_values['email'] ?? null);
         $this->assertSame('hse_inspector', $audit->new_values['role'] ?? null);
         $this->assertArrayNotHasKey('password', $audit->new_values ?? []);
         $this->assertStringNotContainsString('password', (string) json_encode($audit->new_values));

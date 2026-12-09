@@ -6,9 +6,9 @@
     <div class="hse-login">
         <div class="hse-login__card">
             <section class="hse-login__aside" aria-labelledby="login-brand-title">
-                <p class="hse-login__company">Groupement TFT</p>
+                <p class="hse-login__company">{{ \App\Support\Branding::company() }}</p>
                 <h1 class="hse-login__brand-title" id="login-brand-title">{{ __('auth.login.brand_title') }}</h1>
-                <p class="hse-login__brand-text">{{ __('auth.login.brand_text') }}</p>
+                <p class="hse-login__brand-text">{{ __('auth.login.brand_text', ['company' => \App\Support\Branding::company(), 'app' => \App\Support\Branding::appName()]) }}</p>
 
                 <div class="hse-login__anonymous">
                     <p class="hse-login__anonymous-title">{{ __('auth.login.anonymous_title') }}</p>
@@ -22,7 +22,7 @@
 
             <section class="hse-login__form" aria-labelledby="login-heading">
                 <h2 class="hse-login__form-title" id="login-heading">{{ __('auth.login.title') }}</h2>
-                <p class="hse-login__form-subtitle">{{ __('auth.login.subtitle') }}</p>
+                <p class="hse-login__form-subtitle">{{ __('auth.login.subtitle', ['company' => \App\Support\Branding::company(), 'app' => \App\Support\Branding::appName()]) }}</p>
 
                 <x-flash />
 
@@ -43,7 +43,7 @@
                 <form method="POST" action="{{ \Illuminate\Support\Facades\Route::has('login.store') ? route('login.store') : url('/login') }}" data-submit-once>
                     @csrf
 
-                    <x-form.input name="username" :label="__('auth.login.account')" :help="__('auth.login.account_help')"
+                    <x-form.input name="username" :label="__('auth.login.account', ['company' => \App\Support\Branding::company(), 'app' => \App\Support\Branding::appName()])" :help="__('auth.login.account_help', ['company' => \App\Support\Branding::company(), 'app' => \App\Support\Branding::appName()])"
                         :value="old('username')" autocomplete="username" :required="true" autofocus />
 
                     <x-form.input name="password" type="password" :label="__('auth.login.password')"
@@ -57,7 +57,7 @@
 
                 <p class="hse-login__notice mb-0">
                     <i class="bi bi-lock" aria-hidden="true"></i>
-                    {{ __('auth.login.notice') }}
+                    {{ __('auth.login.notice', ['company' => \App\Support\Branding::company(), 'app' => \App\Support\Branding::appName()]) }}
                 </p>
             </section>
 

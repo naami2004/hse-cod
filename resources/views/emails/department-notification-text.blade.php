@@ -1,4 +1,4 @@
-GTFT HSE-COD
+{{ $companyName }} {{ $appName }}
 {{ __('cod.notifications.department_assigned_line', ['number' => $cod->number, 'department' => $department->displayName()]) }}
 
 {{ __('cod.notifications.cod_number') }} : {{ $cod->number }}
@@ -8,4 +8,4 @@ GTFT HSE-COD
 @if ($linkUrl)
 {{ __('cod.notifications.department_link_line', ['url' => $linkUrl]) }}
 @endif
-{{ __('cod.notifications.footer') }}
+{{ __('cod.notifications.footer', ['company' => $companyName, 'app' => $appName]) }}

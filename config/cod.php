@@ -95,6 +95,13 @@ return [
         'rtl_locales' => ['ar'],
     ],
 
+    // Fallback branding when no `app_settings` row is stored; administrators
+    // override both names at runtime (Administration > Settings).
+    'branding' => [
+        'company_name' => env('COMPANY_NAME', 'Company'),
+        'app_name' => env('APP_NAME', 'HSE-COD'),
+    ],
+
     /*
     | Dev-only login shortcut. Inert unless the application environment is
     | `local` AND the explicit flag is on (spec §4.4 / architecture §8.4).
