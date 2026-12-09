@@ -1,0 +1,105 @@
+<?php
+
+namespace App\Http\Controllers\Admin;
+
+use App\Http\Controllers\Controller;
+use App\Models\AppSetting;
+use App\Services\AuditLogger;
+use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Storage;
+use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
+use Illuminate\View\View;
+
+/**
+ * Runtime settings (numbering pattern, logo, default theme, department link
+ * lifetime). Values live in `app_settings`, never in committed config.
+ */
+class AppSettingController extends Controller
+{
+    public function index(): View
+    {
+        $settings = AppSetting::query()->pluck('value', 'key')->all();
+
+        return view('admin.settings.index', [
+            'settings' => $settings,
+            'themes' => (array) config('cod.ui.themes'),
+            'title' => __('admin.settings'),
+        ]);
+    }
+
+    public function update(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            AppSetting::KEY_COD_NUMBER_PATTERN => [
+                'required', 'string', 'max:100',
+                'regex:/\{YYYY\}/', 'regex:/\{SEQ:\d{1,6}\}/',
+            ],
+            AppSetting::KEY_DEFAULT_THEME => [
+                'required', Rule::in((array) config('cod.ui.themes')),
+            ],
+            AppSetting::KEY_DEPARTMENT_LINK_TTL_DAYS => ['required', 'integer', 'min:1', 'max:365'],
+            AppSetting::KEY_NOTIFY_CREATOR => ['sometimes', 'boolean'],
+            AppSetting::KEY_NOTIFY_INSPECTORS => ['sometimes', 'boolean'],
+            AppSetting::KEY_NOTIFY_ADMINS => ['sometimes', 'boolean'],
+            AppSetting::KEY_NOTIFY_LAUREATE_THANKS => ['sometimes', 'boolean'],
+            'company_logo' => ['nullable', 'file', 'mimes:png,jpg,jpeg,webp', 'max:2048'],
+        ]);
+
+        $logoPath = null;
+        if ($request->hasFile('company_logo')) {
+            $file = $request->file('company_logo');
+            // Derive the extension from the detected MIME type, never from the
+            // client-supplied file name: a valid image named `logo.php` must not
+            // land in a web-served directory as `logo.php` (security review).
+            $logoPath = Storage::disk('public')->putFileAs(
+                'company',
+                $file,
+                'logo.'.Str::lower($file->extension()),
+            );
+        }
+
+        DB::transaction(function () use ($validated, $logoPath, $request): void {
+            $values = [
+                AppSetting::KEY_COD_NUMBER_PATTERN => $validated[AppSetting::KEY_COD_NUMBER_PATTERN],
+                AppSetting::KEY_DEFAULT_THEME => $validated[AppSetting::KEY_DEFAULT_THEME],
+                AppSetting::KEY_DEPARTMENT_LINK_TTL_DAYS => (string) $validated[AppSetting::KEY_DEPARTMENT_LINK_TTL_DAYS],
+                // Unchecked switches are absent from the request: boolean()
+                // reads them as off, so toggles save immediately.
+                AppSetting::KEY_NOTIFY_CREATOR => $request->boolean(AppSetting::KEY_NOTIFY_CREATOR) ? '1' : '0',
+                AppSetting::KEY_NOTIFY_INSPECTORS => $request->boolean(AppSetting::KEY_NOTIFY_INSPECTORS) ? '1' : '0',
+                AppSetting::KEY_NOTIFY_ADMINS => $request->boolean(AppSetting::KEY_NOTIFY_ADMINS) ? '1' : '0',
+                AppSetting::KEY_NOTIFY_LAUREATE_THANKS => $request->boolean(AppSetting::KEY_NOTIFY_LAUREATE_THANKS) ? '1' : '0',
+            ];
+
+            if ($logoPath !== null) {
+                $values[AppSetting::KEY_COMPANY_LOGO_PATH] = $logoPath;
+            }
+
+            foreach ($values as $key => $value) {
+                $setting = AppSetting::query()->firstOrCreate(
+                    ['key' => $key],
+                    ['value' => null, 'type' => 'string'],
+                );
+                $old = $setting->getAttributes();
+                $setting->fill([
+                    'value' => $value,
+                    'updated_by_user_id' => $request->user()?->getKey(),
+                ])->save();
+
+                app(AuditLogger::class)->log(
+                    'admin.settings.updated',
+                    $setting,
+                    $request->user(),
+                    $old,
+                    $setting->getAttributes(),
+                    $request,
+                );
+            }
+        });
+
+        return back()->with('success', __('admin.settings_page.saved'));
+    }
+}
