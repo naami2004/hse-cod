@@ -35,9 +35,19 @@ class SetupController extends Controller
         $this->guardNotCompleted();
 
         if (! $request->session()->get(SetupService::SESSION_VERIFIED)) {
-            return view('setup.token', [
-                'tokenUnavailable' => $this->setup->resolveToken() === null,
-            ]);
+            // Simplified first-run UX: the auto-generated/persisted setup
+            // token (env, setup_token.txt, or app_key.txt) is verified
+            // server-side — the user never has to type it. The token form
+            // remains only as a fail-closed fallback when no token source
+            // exists at all (non-Docker runs without SETUP_TOKEN).
+            if ($this->setup->resolveToken() === null) {
+                return view('setup.token', [
+                    'tokenUnavailable' => true,
+                ]);
+            }
+
+            $request->session()->regenerate();
+            $request->session()->put(SetupService::SESSION_VERIFIED, true);
         }
 
         return redirect()->route('setup.step.show', ['step' => $this->setup->currentStep()]);

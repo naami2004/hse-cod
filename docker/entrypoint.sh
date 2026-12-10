@@ -254,6 +254,33 @@ else
     fi
 fi
 
+# --- First-run setup banner ---------------------------------------------------
+# Until setup_completed=1 in app_settings, print a clearly visible pointer
+# to the wizard in the startup logs (docker logs / docker compose logs).
+SETUP_DONE=$(php -r '
+    $h = getenv("DB_HOST"); $p = getenv("DB_PORT") ?: "3306";
+    $d = getenv("DB_DATABASE") ?: ""; $u = getenv("DB_USERNAME") ?: "";
+    $pw = getenv("DB_PASSWORD") ?: "";
+    if ($h === false || $h === "") { exit(0); }
+    try {
+        $pdo = new PDO("mysql:host=$h;port=$p;dbname=$d", $u, $pw, array(PDO::ATTR_TIMEOUT => 3));
+        $stmt = $pdo->prepare("SELECT `value` FROM app_settings WHERE `key` = ? LIMIT 1");
+        $stmt->execute(["setup_completed"]);
+        echo (string) ($stmt->fetchColumn() ?: "");
+    } catch (Exception $e) { echo ""; }
+' 2>/dev/null || true)
+if [ "${SETUP_DONE}" != "1" ]; then
+    SETUP_URL="${APP_URL:-http://localhost:${HOST_HTTP_PORT:-8080}}"
+    SETUP_URL="${SETUP_URL%/}/setup"
+    printf '\n'
+    printf '\033[1;36m================================================================\033[0m\n'
+    printf '\033[1;36m==\033[0m  \033[1;33mHSE-COD FIRST-RUN SETUP REQUIRED\033[0m\n'
+    printf '\033[1;36m==\033[0m  Open the setup wizard (no token to enter):\n'
+    printf '\033[1;36m==\033[0m  \033[1;33m%s\033[0m\n' "${SETUP_URL}"
+    printf '\033[1;36m================================================================\033[0m\n'
+    printf '\n'
+fi
+
 # --- Network state (setup wizard, Phase 3) -----------------------------------
 # Apply the wizard's network.json (HTTP/HTTPS) before Apache starts, then
 # watch it: every change is re-applied and Apache gracefully restarts.

@@ -44,16 +44,17 @@ class SetupWizardTest extends TestCase
         $this->get('/cods')->assertRedirect(route('setup.index'));
     }
 
-    public function test_wizard_requires_a_valid_token(): void
+    public function test_the_wizard_skips_token_entry_when_a_token_exists(): void
     {
+        // Simplified first-run UX: with a token resolvable (env/file), the
+        // wizard opens directly on step 1 — no token to type.
         $this->get(route('setup.index'))
-            ->assertOk()
-            ->assertViewIs('setup.token')
-            ->assertViewHas('tokenUnavailable', false);
+            ->assertRedirect(route('setup.step.show', ['step' => 'admin']));
+        $this->assertTrue((bool) session('setup_verified'));
 
+        // The token endpoint itself is retained for compatibility.
         $this->post(route('setup.token'), ['token' => 'wrong-token'])
             ->assertSessionHasErrors('token');
-        $this->assertFalse((bool) session('setup_verified'));
 
         $this->post(route('setup.token'), ['token' => self::TOKEN])
             ->assertRedirect(route('setup.step.show', ['step' => 'admin']));
@@ -226,10 +227,10 @@ class SetupWizardTest extends TestCase
 
         config(['cod.setup.allow_reset' => true]);
 
-        // Completion cleared the verified flag, so the token is asked again.
+        // Completion cleared the verified flag, but a token still resolves,
+        // so the wizard re-opens directly on step 1 (no token entry).
         $this->get(route('setup.index'))
-            ->assertOk()
-            ->assertViewIs('setup.token');
+            ->assertRedirect(route('setup.step.show', ['step' => 'admin']));
     }
 
     private function verifyToken(): void

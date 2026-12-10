@@ -25,9 +25,11 @@ queue worker + MariaDB): no host PHP installation is required.
 > the entrypoint auto-generates both and persists them together in
 > `storage/app/app_key.txt` (in the `app_storage` volume — read them back
 > with `docker compose exec app cat storage/app/app_key.txt`); the setup
-> token is also printed once in the app logs. Sessions and encrypted
-> settings survive container recreation. (Setting explicit values in
-> `.env` is still recommended for production.)
+> token is also printed once in the app logs. The wizard verifies that
+> token internally — **you never have to type it**: setup opens directly
+> on step 1. Sessions and encrypted settings survive container
+> recreation. (Setting explicit values in `.env` is still recommended
+> for production.)
 
 ## Overview
 
@@ -96,13 +98,13 @@ docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb au
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose ps            # wait until app/worker show (healthy)
-docker compose logs app      # first boot prints the generated SETUP_TOKEN once
+docker compose logs app      # first boot prints a banner with the setup URL
 ```
 
 Then open `http://<host>:8080`. Until setup is complete every page funnelled
-by the setup gate ends at the wizard (`/` → `/login` → `/setup`); enter the
-token (from the log line above, or the `SETUP_TOKEN` you set in `.env`) and
-walk through the wizard (§5).
+by the setup gate ends at the wizard (`/` → `/login` → `/setup`); the wizard
+opens directly on step 1 — the auto-generated setup token is verified
+internally, there is nothing to type — and walk through the wizard (§5).
 
 ## 3. How the images are built
 
@@ -149,7 +151,7 @@ hardcoded anywhere; `docker compose up` fails fast if `DB_PASSWORD` /
 
 | Variable | Notes |
 |----------|-------|
-| `SETUP_TOKEN` | Token that unlocks the wizard. Empty = generated once at first boot, printed in `docker compose logs app`, persisted to `storage/app/setup_token.txt` |
+| `SETUP_TOKEN` | Auto-generated at first boot when empty and persisted (with `APP_KEY`) in `storage/app/app_key.txt`; the wizard verifies it internally — nothing to type. Printed once in `docker compose logs app` |
 | `SETUP_WIZARD_ENABLED` | `false` disables the gate entirely (tests only) |
 | `RESET_SETUP` | `true` re-opens the completed wizard |
 
@@ -169,8 +171,9 @@ Optional photo limits: `COD_IMAGE_MAX_UPLOAD_BYTES`,
 
 ## 5. First-run setup wizard
 
-Open `http://<host>:8080` → you are funnelled to `/setup`. Enter the token,
-then complete the six steps:
+Open `http://<host>:8080` → you are funnelled to `/setup` and land directly
+on step 1 (the auto-generated setup token is verified internally — there
+is no token to enter), then complete the six steps:
 
 > **Default local administrator:** the default administrator **username is
 > `admin`** (the built-in config/seeder default — you confirm or change it
@@ -342,7 +345,10 @@ docker push registry.example.local/fossnaami:1.0.0
 
 - Secrets live **only** in `.env` (never committed, never baked into the
   image); the setup token is single-purpose and the wizard locks itself
-  (404) after completion
+  (404) after completion. Note the wizard no longer asks for the token
+  (it verifies the auto-generated one internally), so until setup is
+  complete anyone who can reach the app port can run the wizard —
+  complete it immediately and do not expose the port publicly beforehand
 - The AD bind password and SMTP password are encrypted at rest; that
   encryption depends on `APP_KEY` — back it up with the database (§8)
 - The image runs a production vendor set (`--no-dev`); the `test` stage
@@ -390,7 +396,9 @@ Copyright © 2026 Hichem Naami. Licensed under the Apache License, Version 2.0
 > activation dans l'assistant. `APP_KEY`/`APP_SECRET_KEY` et `SETUP_TOKEN`
 > peuvent rester **vides** : les deux secrets sont générés au premier
 > démarrage et persistés ensemble dans `storage/app/app_key.txt`
-> (token aussi affiché une fois dans les logs `app`).
+> (token aussi affiché une fois dans les logs `app`). L'assistant vérifie
+> le token en interne : **aucun token à saisir**, il s'ouvre directement
+> sur l'étape 1.
 
 **Premier démarrage** :
 
@@ -399,10 +407,11 @@ cp .env.example .env   # secrets : openssl rand -hex 24 ; APP_KEY : base64:$(ope
 docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb automatically
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
-docker compose logs app   # le SETUP_TOKEN généré est affiché une fois
+docker compose logs app   # bannière colorée avec l'URL du wizard au premier démarrage
 ```
 
-Ouvrir `http://<hôte>:8080`, saisir le token, puis suivre les 6 étapes de
+Ouvrir `http://<hôte>:8080` : l'assistant s'ouvre directement sur l'étape 1
+(aucun token à saisir), puis suivre les 6 étapes de
 l'assistant (administrateur local — nom d'utilisateur par défaut `admin`,
 **mot de passe obligatoirement défini pendant l'assistant**, aucun mot de
 passe par défaut — noms société/application, AD/LDAP
