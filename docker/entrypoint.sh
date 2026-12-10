@@ -166,7 +166,13 @@ fi
     while true; do
         if [ -s "${APP_ROOT}/storage/app/setup/network.json" ]; then
             current_hash="$(sha256sum "${APP_ROOT}/storage/app/setup/network.json" 2>/dev/null | cut -d' ' -f1)"
-            if [ -n "${current_hash}" ] && [ -n "${last_hash}" ] && [ "${current_hash}" != "${last_hash}" ]; then
+            # NOTE: do NOT require last_hash to be non-empty here. The file is
+            # created mid-run by the setup wizard (complete step); requiring a
+            # prior sighting would silently record-then-ignore that first
+            # creation and HTTPS would only activate on the next restart.
+            # Applying on first sighting is idempotent (already applied at
+            # boot above when the file pre-existed).
+            if [ -n "${current_hash}" ] && [ "${current_hash}" != "${last_hash}" ]; then
                 echo "[entrypoint] network.json changed; applying and gracefully restarting Apache."
                 if /usr/local/bin/hse-apply-network.sh; then
                     apachectl graceful || echo "[entrypoint] WARNING: apachectl graceful failed."

@@ -30,6 +30,12 @@ return Application::configure(basePath: dirname(__DIR__))
             SecurityHeaders::class,
             SetupGate::class,
         ]);
+
+        // Run the setup gate before authentication so first-run visitors are
+        // sent straight to the wizard instead of via the login redirect.
+        $middleware->priority([
+            SetupGate::class,
+        ]);
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
