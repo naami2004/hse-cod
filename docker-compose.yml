@@ -13,7 +13,9 @@
 #
 # Usage:
 #   cp .env.example .env        # fill in the secrets (openssl rand -hex 24)
-#   docker compose up -d --build
+#   docker compose pull         # naami2000/fossnaami:v1.0.0 from Docker Hub
+#   docker compose up -d --no-build
+#   (contributors: docker compose up -d --build builds the image locally)
 #   open http://<host>:8080     # first-run setup wizard (SETUP_TOKEN in app logs)
 #
 # Services: db (MariaDB, internal only), app (Apache/PHP), worker (queue).
@@ -84,7 +86,7 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
-    image: hse-cod:${APP_IMAGE_TAG:-latest}
+    image: naami2000/fossnaami:${APP_IMAGE_TAG:-v1.0.0}
     restart: unless-stopped
     env_file:
       - .env
@@ -126,7 +128,7 @@ services:
       - "org.opencontainers.image.licenses=Apache-2.0"
 
   worker:
-    image: hse-cod:${APP_IMAGE_TAG:-latest}
+    image: naami2000/fossnaami:${APP_IMAGE_TAG:-v1.0.0}
     command: ["php", "artisan", "queue:work", "database", "--sleep=3", "--tries=3", "--timeout=90", "--max-jobs=200"]
     restart: unless-stopped
     env_file:

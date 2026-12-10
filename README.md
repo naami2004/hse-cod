@@ -70,7 +70,7 @@ cp .env.example .env
 # Fill in the secrets (never commit a real .env):
 #   DB_PASSWORD, DB_ROOT_PASSWORD  -> openssl rand -hex 24   (two different values)
 #   APP_KEY                        -> base64:$(openssl rand -base64 32)
-docker compose up -d --build
+docker compose pull && docker compose up -d --no-build
 docker compose ps            # wait until app/worker show (healthy)
 docker compose logs app      # first boot prints the generated SETUP_TOKEN once
 ```
@@ -277,7 +277,7 @@ the problem.
 
 ```bash
 # Export the application image (the database image is public):
-docker save hse-cod:latest | gzip > hse-cod_latest.tar.gz
+docker save naami2000/fossnaami:v1.0.0 | gzip > hse-cod_latest.tar.gz
 sha256sum hse-cod_latest.tar.gz > hse-cod_latest.tar.gz.sha256
 
 # Clean-machine install from the tarball (compose file + .env as in §2):
@@ -286,9 +286,9 @@ gzip -dc hse-cod_latest.tar.gz | docker load
 docker compose up -d --no-build
 
 # Optional: publish to a private registry
-docker tag hse-cod:latest registry.example.local/hse-cod:1.0.0
-docker push registry.example.local/hse-cod:1.0.0
-# then set APP_IMAGE_TAG=1.0.0 and image: registry.example.local/hse-cod:${APP_IMAGE_TAG}
+docker tag naami2000/fossnaami:v1.0.0 registry.example.local/fossnaami:1.0.0
+docker push registry.example.local/fossnaami:1.0.0
+# then set APP_IMAGE_TAG=1.0.0 and image: registry.example.local/fossnaami:${APP_IMAGE_TAG}
 ```
 
 ## 12. Troubleshooting
@@ -355,7 +355,7 @@ deploying organisation.
 
 ```bash
 cp .env.example .env   # secrets : openssl rand -hex 24 ; APP_KEY : base64:$(openssl rand -base64 32)
-docker compose up -d --build
+docker compose pull && docker compose up -d --no-build
 docker compose logs app   # le SETUP_TOKEN généré est affiché une fois
 ```
 
