@@ -33,9 +33,12 @@ return Application::configure(basePath: dirname(__DIR__))
 
         // Run the setup gate before authentication so first-run visitors are
         // sent straight to the wizard instead of via the login redirect.
-        $middleware->priority([
+        // (prependToPriorityList keeps Laravel's default priority list intact;
+        // calling priority([...]) would REPLACE it and break ordering.)
+        $middleware->prependToPriorityList(
+            \Illuminate\Auth\Middleware\Authenticate::class,
             SetupGate::class,
-        ]);
+        );
     })
     ->withExceptions(function (Exceptions $exceptions) {
         //
