@@ -21,17 +21,13 @@ queue worker + MariaDB): no host PHP installation is required.
 > `https://<host>:8443/` — use that HTTPS address from then on (accept the
 > self-signed certificate warning if you generated one in the wizard).
 >
-> **2. `APP_KEY` may be left empty in `.env`.** If both `APP_KEY` and
-> `APP_SECRET_KEY` are empty, the entrypoint **auto-generates `APP_KEY` on
-> first boot and persists it** to `storage/app/app_key.txt` in the
-> `app_storage` volume, so sessions and encrypted settings (AD/SMTP
-> passwords) survive container recreation. (Setting an explicit `APP_KEY`
-> in `.env` is still recommended for production.)
->
-> **3. `SETUP_TOKEN` may also be left empty** — it is then generated on
-> first boot, printed **once** in the app logs
-> (`docker compose logs app`), and persisted to
-> `storage/app/setup_token.txt`. You need it to open the setup wizard.
+> **2. `APP_KEY` and `SETUP_TOKEN` may both be left empty.** On first boot
+> the entrypoint auto-generates both and persists them together in
+> `storage/app/app_key.txt` (in the `app_storage` volume — read them back
+> with `docker compose exec app cat storage/app/app_key.txt`); the setup
+> token is also printed once in the app logs. Sessions and encrypted
+> settings survive container recreation. (Setting explicit values in
+> `.env` is still recommended for production.)
 
 ## Overview
 
@@ -383,10 +379,10 @@ Copyright © 2026 Hichem Naami. Licensed under the Apache License, Version 2.0
 > **⚠️ Détails de premier démarrage** : le port hôte **8080 est en HTTP**
 > (commencer par `http://<hôte>:8080` ; `https://<hôte>:8080` donne
 > `ERR_SSL_PROTOCOL_ERROR`, c'est normal), le **8443 est le HTTPS** après
-> activation dans l'assistant. `APP_KEY`/`APP_SECRET_KEY` peuvent rester
-> **vides** : la clé applicative est générée au premier démarrage et
-> persistée dans le volume (`storage/app/app_key.txt`). Idem pour
-> `SETUP_TOKEN` : généré, affiché une fois dans les logs `app`, persisté.
+> activation dans l'assistant. `APP_KEY`/`APP_SECRET_KEY` et `SETUP_TOKEN`
+> peuvent rester **vides** : les deux secrets sont générés au premier
+> démarrage et persistés ensemble dans `storage/app/app_key.txt`
+> (token aussi affiché une fois dans les logs `app`).
 
 **Premier démarrage** :
 

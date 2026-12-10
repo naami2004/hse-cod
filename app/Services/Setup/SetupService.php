@@ -93,6 +93,19 @@ class SetupService
             return $contents !== '' ? $contents : null;
         }
 
+        // Fallback: the unified first-run secrets file the entrypoint writes
+        // (SETUP_TOKEN=<value> line next to APP_KEY=).
+        $appKeyPath = storage_path('app/app_key.txt');
+        if (is_file($appKeyPath) && is_readable($appKeyPath)) {
+            foreach (file($appKeyPath, FILE_IGNORE_NEW_LINES) ?: [] as $line) {
+                if (str_starts_with($line, 'SETUP_TOKEN=')) {
+                    $contents = trim(substr($line, strlen('SETUP_TOKEN=')));
+
+                    return $contents !== '' ? $contents : null;
+                }
+            }
+        }
+
         return null;
     }
 

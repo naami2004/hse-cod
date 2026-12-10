@@ -5,6 +5,7 @@ namespace Tests\Feature\Setup;
 use App\Enums\UserRole;
 use App\Models\AppSetting;
 use App\Models\User;
+use App\Services\Setup\SetupService;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Hash;
 use Tests\TestCase;
@@ -57,6 +58,36 @@ class SetupWizardTest extends TestCase
         $this->post(route('setup.token'), ['token' => self::TOKEN])
             ->assertRedirect(route('setup.step.show', ['step' => 'admin']));
         $this->assertTrue((bool) session('setup_verified'));
+    }
+
+    public function test_the_setup_token_is_resolved_from_the_persisted_app_key_file(): void
+    {
+        config(['cod.setup.token' => '']);
+
+        $tokenFile = storage_path('app/setup_token.txt');
+        $appKeyFile = storage_path('app/app_key.txt');
+        $hadTokenFile = is_file($tokenFile);
+        $originalToken = $hadTokenFile ? (string) file_get_contents($tokenFile) : null;
+        $hadAppKeyFile = is_file($appKeyFile);
+        $originalAppKey = $hadAppKeyFile ? (string) file_get_contents($appKeyFile) : null;
+
+        try {
+            if ($hadTokenFile) {
+                unlink($tokenFile);
+            }
+            file_put_contents($appKeyFile, "APP_KEY=base64:dGVzdC1rZXk=\nSETUP_TOKEN=file-token-123\n");
+
+            $this->assertSame('file-token-123', app(SetupService::class)->resolveToken());
+        } finally {
+            if ($hadAppKeyFile) {
+                file_put_contents($appKeyFile, (string) $originalAppKey);
+            } elseif (is_file($appKeyFile)) {
+                unlink($appKeyFile);
+            }
+            if ($hadTokenFile) {
+                file_put_contents($tokenFile, (string) $originalToken);
+            }
+        }
     }
 
     public function test_complete_flow_with_ad_disabled(): void

@@ -42,22 +42,100 @@ fi
 # "No application encryption key has been specified". Generate once and
 # persist in the app_storage volume so sessions/encrypted settings survive
 # container recreation.
+#
+# First-run secrets live in ONE file, storage/app/app_key.txt, as
+# KEY=value lines:
+#   APP_KEY=base64:...
+#   SETUP_TOKEN=<hex>
+# Legacy deployments have setup_token.txt (token only) and/or a raw
+# single-value app_key.txt (key only); both are migrated transparently.
 APP_KEY_FILE="/var/www/html/storage/app/app_key.txt"
+SETUP_TOKEN_FILE="/var/www/html/storage/app/setup_token.txt"
+
+# Serialize first-boot secret generation between the app and worker
+# containers starting at the same time (compose starts them in parallel).
+mkdir -p "$(dirname "${APP_KEY_FILE}")"
+exec 9>"$(dirname "${APP_KEY_FILE}")/.first-run-secrets.lock"
+flock 9 2>/dev/null || true
+
+read_persisted_secret() {
+    # $1 = KEY. Prints the persisted value or nothing.
+    if [ -f "${APP_KEY_FILE}" ]; then
+        value="$(grep "^$1=" "${APP_KEY_FILE}" 2>/dev/null | head -1 | cut -d= -f2-)"
+        if [ -n "${value}" ]; then printf '%s' "${value}"; return 0; fi
+        if [ "$1" = "APP_KEY" ]; then
+            first="$(head -1 "${APP_KEY_FILE}" 2>/dev/null)"
+            case "${first}" in base64:*) printf '%s' "${first}" ;;
+            esac
+        fi
+    fi
+}
+
+persist_first_run_secrets() {
+    tmp_file="$(mktemp)"
+    [ -n "${APP_KEY:-}" ] && printf 'APP_KEY=%s\n' "${APP_KEY}" >> "${tmp_file}"
+    [ -n "${SETUP_TOKEN:-}" ] && printf 'SETUP_TOKEN=%s\n' "${SETUP_TOKEN}" >> "${tmp_file}"
+    if [ -s "${tmp_file}" ]; then
+        mkdir -p "$(dirname "${APP_KEY_FILE}")"
+        chmod 600 "${tmp_file}" || true
+        mv "${tmp_file}" "${APP_KEY_FILE}"
+        chown www-data:www-data "${APP_KEY_FILE}" || true
+    else
+        rm -f "${tmp_file}"
+    fi
+}
+
+SECRETS_PERSIST_NEEDED=0
 if [ -z "${APP_KEY:-}" ]; then
-    if [ -s "${APP_KEY_FILE}" ]; then
-        APP_KEY="$(cat "${APP_KEY_FILE}")"
+    persisted_key="$(read_persisted_secret APP_KEY)"
+    if [ -n "${persisted_key}" ]; then
+        APP_KEY="${persisted_key}"
         export APP_KEY
+        SECRETS_PERSIST_NEEDED=1
         echo "[entrypoint] Reusing persisted APP_KEY from ${APP_KEY_FILE}"
     else
         APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
         export APP_KEY
-        mkdir -p "$(dirname "${APP_KEY_FILE}")"
-        printf '%s\n' "${APP_KEY}" > "${APP_KEY_FILE}"
-        chmod 600 "${APP_KEY_FILE}" || true
-        chown www-data:www-data "${APP_KEY_FILE}" || true
+        SECRETS_PERSIST_NEEDED=1
         echo "[entrypoint] Generated APP_KEY and persisted it to ${APP_KEY_FILE}"
     fi
 fi
+
+# SETUP_TOKEN auto-generation (same persistence file): only used to gate
+# the first-run wizard; a token supplied via .env always wins.
+if [ -z "${SETUP_TOKEN:-}" ]; then
+    if [ -s "${SETUP_TOKEN_FILE}" ]; then
+        SETUP_TOKEN="$(cat "${SETUP_TOKEN_FILE}")"
+        export SETUP_TOKEN
+        SECRETS_PERSIST_NEEDED=1
+        echo "[entrypoint] Reusing persisted SETUP_TOKEN from ${SETUP_TOKEN_FILE}"
+    else
+        SETUP_TOKEN="$(read_persisted_secret SETUP_TOKEN)"
+        if [ -n "${SETUP_TOKEN}" ]; then
+            export SETUP_TOKEN
+            SECRETS_PERSIST_NEEDED=1
+            echo "[entrypoint] Reusing persisted SETUP_TOKEN from ${APP_KEY_FILE}"
+        else
+            SETUP_TOKEN="$(openssl rand -hex 16)"
+            export SETUP_TOKEN
+            SECRETS_PERSIST_NEEDED=1
+            echo "SETUP_TOKEN=${SETUP_TOKEN}"
+            echo "[entrypoint] Generated SETUP_TOKEN and persisted it to ${APP_KEY_FILE} (value printed once above)"
+        fi
+    fi
+fi
+
+if [ "${SECRETS_PERSIST_NEEDED}" = "1" ]; then
+    persist_first_run_secrets
+    # Mirror the token to its legacy file so older images/tools still find it.
+    if [ -n "${SETUP_TOKEN:-}" ]; then
+        mkdir -p "$(dirname "${SETUP_TOKEN_FILE}")"
+        printf '%s\n' "${SETUP_TOKEN}" > "${SETUP_TOKEN_FILE}" || true
+        chmod 600 "${SETUP_TOKEN_FILE}" || true
+        chown www-data:www-data "${SETUP_TOKEN_FILE}" || true
+    fi
+fi
+exec 9>&- 2>/dev/null || true
 
 # Argument passthrough (validation / overrides): any explicit command other
 # than the default server command skips setup and is exec'd directly.
