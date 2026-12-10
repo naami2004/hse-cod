@@ -172,8 +172,16 @@ Optional photo limits: `COD_IMAGE_MAX_UPLOAD_BYTES`,
 Open `http://<host>:8080` → you are funnelled to `/setup`. Enter the token,
 then complete the six steps:
 
-1. **Admin** — first local administrator (username + password ≥ 12 chars;
-   the password is stored only as a hash)
+> **Default local administrator:** the default administrator **username is
+> `admin`** (the built-in config/seeder default — you confirm or change it
+> at step 1). **There is no default password:** the setup process asks you
+> to set the administrator password at step 1 (minimum 12 characters
+> including a letter and a digit, entered twice and stored only as a
+> hash). This local account always works, even if AD is unavailable.
+
+1. **Admin** — first local administrator (default username `admin`,
+   confirm/change it; password ≥ 12 chars with a letter and a digit, set
+   by you during setup — no default password; stored only as a hash)
 2. **Company** — company name and application name shown in the UI
    (e.g. company `Acme`, app `Acme HSE`)
 3. **AD / LDAP** *(optional)* — leave disabled for local accounts only, or
@@ -395,7 +403,9 @@ docker compose logs app   # le SETUP_TOKEN généré est affiché une fois
 ```
 
 Ouvrir `http://<hôte>:8080`, saisir le token, puis suivre les 6 étapes de
-l'assistant (administrateur local, noms société/application, AD/LDAP
+l'assistant (administrateur local — nom d'utilisateur par défaut `admin`,
+**mot de passe obligatoirement défini pendant l'assistant**, aucun mot de
+passe par défaut — noms société/application, AD/LDAP
 optionnel, HTTP→HTTPS, SMTP optionnel avec bouton « mail de test », résumé).
 Après confirmation, `/setup` répond **404**. Réouvrir l'assistant :
 `RESET_SETUP=true` + redémarrage, ou `php artisan setup:reset`.
