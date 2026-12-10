@@ -59,6 +59,13 @@ APP_ROOT=/var/www/html
 cd "${APP_ROOT}"
 
 # --- Storage skeleton (the app_storage volume may be empty on first run) ---
+# Kerberos keytab volume is mounted OUTSIDE storage (nested volume mounts
+# race during copy-up); link it into the conventional storage path.
+mkdir -p /var/www/html/kerberos-data storage/app
+if [ ! -e storage/app/kerberos ] && [ ! -L storage/app/kerberos ]; then
+    ln -s /var/www/html/kerberos-data storage/app/kerberos
+fi
+chown www-data:www-data /var/www/html/kerberos-data 2>/dev/null || true
 mkdir -p \
     storage/app/private/cods \
     storage/app/public \

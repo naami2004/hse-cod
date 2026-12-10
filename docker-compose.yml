@@ -29,8 +29,9 @@
 #
 # Kerberos notes (future SSO phase, not active in this package):
 #   - Containers cannot be domain-joined; the keytab lives in the
-#     `kerberos` volume mounted at storage/app/kerberos (nested under
-#     app_storage — intentional, so the keytab ships with the app data).
+#     `kerberos` volume (mounted at /var/www/html/kerberos-data and linked
+#     from storage/app/kerberos by the entrypoint — nested volume mounts
+#     race during initialization, so it is not mounted inside app_storage).
 #   - APP_FQDN must match the SPN (HTTP/<fqdn>) the keytab was issued for.
 #   - SSO activation is a later phase; today AD form login (LDAP bind)
 #     via the setup wizard is the supported path.
@@ -97,7 +98,7 @@ services:
       - "${HOST_HTTPS_PORT:-8443}:443"
     volumes:
       - app_storage:/var/www/html/storage/app
-      - kerberos:/var/www/html/storage/app/kerberos
+      - kerberos:/var/www/html/kerberos-data
     healthcheck:
       test: ["CMD-SHELL", "curl -fsS http://127.0.0.1/login || curl -kfsS https://127.0.0.1/login"]
       interval: 30s
@@ -125,7 +126,7 @@ services:
     # No published ports: the worker only talks to the db service.
     volumes:
       - app_storage:/var/www/html/storage/app
-      - kerberos:/var/www/html/storage/app/kerberos
+      - kerberos:/var/www/html/kerberos-data
     labels:
       - "com.hse.cod.project=hse-cod"
       - "com.hse.cod.service=worker"
