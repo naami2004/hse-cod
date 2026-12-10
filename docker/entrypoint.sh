@@ -6,6 +6,37 @@ set -e
 # - Without arguments: prepare storage, resolve SETUP_TOKEN, wait for the
 #   database, optionally migrate, then run Apache in the foreground.
 
+# --- Environment defaults + APP_KEY translation (Phase 4) -------------------
+# Applied BEFORE the argument passthrough so the worker service and one-off
+# CLI commands (artisan, tinker...) benefit too. Explicit values from
+# compose `environment:` / `env_file` / `docker run` always win.
+: "${DB_CONNECTION:=mysql}";           export DB_CONNECTION
+: "${CACHE_STORE:=database}";          export CACHE_STORE
+: "${SESSION_DRIVER:=file}";           export SESSION_DRIVER
+: "${QUEUE_CONNECTION:=database}";     export QUEUE_CONNECTION
+
+# APP_SECRET_KEY alternative: accepted shapes are `base64:...`, 64-char hex,
+# 44-char base64 (raw 32-byte key), or any other raw value passed through.
+if [ -z "${APP_KEY:-}" ] && [ -n "${APP_SECRET_KEY:-}" ]; then
+    case "${APP_SECRET_KEY}" in
+        base64:*)
+            APP_KEY="${APP_SECRET_KEY}" ;;
+        *)
+            if [ "${#APP_SECRET_KEY}" -eq 64 ]; then
+                case "${APP_SECRET_KEY}" in
+                    *[!0-9a-fA-F]*) APP_KEY="${APP_SECRET_KEY}" ;;
+                    *) APP_KEY="base64:$(php -r 'echo base64_encode(hex2bin($argv[1]));' "${APP_SECRET_KEY}")" ;;
+                esac
+            elif [ "${#APP_SECRET_KEY}" -eq 44 ]; then
+                APP_KEY="base64:${APP_SECRET_KEY}"
+            else
+                APP_KEY="${APP_SECRET_KEY}"
+            fi ;;
+    esac
+    export APP_KEY
+    echo "[entrypoint] APP_KEY derived from APP_SECRET_KEY."
+fi
+
 # Argument passthrough (validation / overrides): any explicit command other
 # than the default server command skips setup and is exec'd directly.
 if [ $# -gt 0 ] && [ "$1" != "apache2-foreground" ]; then

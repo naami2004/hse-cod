@@ -71,6 +71,9 @@ RUN mkdir -p \
     && chmod -R u+rwX,go+rX storage bootstrap/cache \
     && apachectl -t
 
+# Image-level env defaults (compose `environment:` / `env_file` override).
+ENV DB_CONNECTION=mysql CACHE_STORE=database SESSION_DRIVER=file QUEUE_CONNECTION=database
+
 LABEL org.opencontainers.image.title="HSE-COD" \
       org.opencontainers.image.description="HSE-COD application (Apache/mod_php, Laravel)" \
       com.hse.cod.project="hse-cod-test"
