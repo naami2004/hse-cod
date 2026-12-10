@@ -101,7 +101,7 @@ EOF
     ServerName ${APP_FQDN}
     RewriteEngine On
     RewriteCond %{HTTP_HOST} ^([^:]+)(:[0-9]+)?$
-    RewriteRule ^(.*)\$ https://%1${PORT_SUFFIX}/\$1 [R=301,L]
+    RewriteRule ^/(.*)\$ https://%1${PORT_SUFFIX}/\$1 [R=301,L]
     ErrorLog /proc/self/fd/2
     CustomLog /proc/self/fd/1 combined
 </VirtualHost>
