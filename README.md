@@ -9,30 +9,10 @@ structured workflow, department collaboration, and a laureates recognition
 program. This repository ships as a **portable Docker stack** (application +
 queue worker + MariaDB): no host PHP installation is required.
 
-> ## ⚠️ Important first-run details — read this first
->
-> **1. Right URL scheme for the port.** Host port `8080` maps to the
-> container's plain-**HTTP** port 80, and `8443` maps to container **HTTPS**
-> 443. A fresh deployment therefore starts at
-> **`http://<host>:8080/`** (the setup wizard). Opening
-> `https://<host>:8080/` fails with `ERR_SSL_PROTOCOL_ERROR` — that is
-> expected: that port speaks HTTP, not TLS. After the wizard switches the
-> app to HTTPS mode, `http://<host>:8080/` redirects to
-> `https://<host>:8443/` — use that HTTPS address from then on (accept the
-> self-signed certificate warning if you generated one in the wizard).
-> The startup banner prints this URL using `PUBLIC_BASE_URL` (or a
-> non-localhost `APP_URL`/`APP_FQDN`) — set it in `.env` to the server
-> address users actually use (IP or hostname), not `localhost`.
->
-> **2. `APP_KEY` and `SETUP_TOKEN` may both be left empty.** On first boot
-> the entrypoint auto-generates both and persists them together in
-> `storage/app/app_key.txt` (in the `app_storage` volume — read them back
-> with `docker compose exec app cat storage/app/app_key.txt`); the setup
-> token is also printed once in the app logs. The wizard verifies that
-> token internally — **you never have to type it**: setup opens directly
-> on step 1. Sessions and encrypted settings survive container
-> recreation. (Setting explicit values in `.env` is still recommended
-> for production.)
+## Quick start
+cp .env.example .env   # fill DB_PASSWORD / DB_ROOT_PASSWORD
+docker compose up -d   # pulls naami2000/fossnaami:v1.0.1 + mariadb automatically
+# open http://<host>:8080 — the first-run banner in the app logs shows the exact setup URL
 
 ## Overview
 
