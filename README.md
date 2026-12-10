@@ -9,6 +9,30 @@ structured workflow, department collaboration, and a laureates recognition
 program. This repository ships as a **portable Docker stack** (application +
 queue worker + MariaDB): no host PHP installation is required.
 
+> ## ⚠️ Important first-run details — read this first
+>
+> **1. Right URL scheme for the port.** Host port `8080` maps to the
+> container's plain-**HTTP** port 80, and `8443` maps to container **HTTPS**
+> 443. A fresh deployment therefore starts at
+> **`http://<host>:8080/`** (the setup wizard). Opening
+> `https://<host>:8080/` fails with `ERR_SSL_PROTOCOL_ERROR` — that is
+> expected: that port speaks HTTP, not TLS. After the wizard switches the
+> app to HTTPS mode, `http://<host>:8080/` redirects to
+> `https://<host>:8443/` — use that HTTPS address from then on (accept the
+> self-signed certificate warning if you generated one in the wizard).
+>
+> **2. `APP_KEY` may be left empty in `.env`.** If both `APP_KEY` and
+> `APP_SECRET_KEY` are empty, the entrypoint **auto-generates `APP_KEY` on
+> first boot and persists it** to `storage/app/app_key.txt` in the
+> `app_storage` volume, so sessions and encrypted settings (AD/SMTP
+> passwords) survive container recreation. (Setting an explicit `APP_KEY`
+> in `.env` is still recommended for production.)
+>
+> **3. `SETUP_TOKEN` may also be left empty** — it is then generated on
+> first boot, printed **once** in the app logs
+> (`docker compose logs app`), and persisted to
+> `storage/app/setup_token.txt`. You need it to open the setup wizard.
+
 ## Overview
 
 HSE-COD is a web application designed to:
@@ -346,8 +370,8 @@ live stack must not leak into the test run).
 
 ## License
 
-All rights reserved. This software is provided as-is for internal use by the
-deploying organisation.
+Copyright © 2026 Hichem Naami. Licensed under the Apache License, Version 2.0
+— see the [LICENSE](LICENSE) file for the full terms.
 
 ---
 
@@ -355,6 +379,14 @@ deploying organisation.
 
 **Prérequis** : Docker Engine + Compose v2 ; ports hôte 8080/8443 libres
 (`HOST_HTTP_PORT`/`HOST_HTTPS_PORT`) ; 2 vCPU / 4 Go RAM minimum conseillés.
+
+> **⚠️ Détails de premier démarrage** : le port hôte **8080 est en HTTP**
+> (commencer par `http://<hôte>:8080` ; `https://<hôte>:8080` donne
+> `ERR_SSL_PROTOCOL_ERROR`, c'est normal), le **8443 est le HTTPS** après
+> activation dans l'assistant. `APP_KEY`/`APP_SECRET_KEY` peuvent rester
+> **vides** : la clé applicative est générée au premier démarrage et
+> persistée dans le volume (`storage/app/app_key.txt`). Idem pour
+> `SETUP_TOKEN` : généré, affiché une fois dans les logs `app`, persisté.
 
 **Premier démarrage** :
 
