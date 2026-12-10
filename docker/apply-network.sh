@@ -83,11 +83,25 @@ write_https_vhost() {
 EOF
 
     if [ "${REDIRECT_HTTP}" = "1" ]; then
+        # mod_rewrite (not Redirect): %{HTTP_HOST} must expand, and the
+        # original host port (e.g. 8080) must be replaced by the mapped
+        # HTTPS host port (HOST_HTTPS_PORT, default 8443 in compose).
+        HTTPS_PORT="${HOST_HTTPS_PORT:-8443}"
+        case "${HTTPS_PORT}" in
+            ''|*[!0-9]*) HTTPS_PORT="8443" ;;
+        esac
+        if [ "${HTTPS_PORT}" = "443" ]; then
+            PORT_SUFFIX=""
+        else
+            PORT_SUFFIX=":${HTTPS_PORT}"
+        fi
         cat >> "${VHOST_CONF}" <<EOF
 
 <VirtualHost *:80>
     ServerName ${APP_FQDN}
-    Redirect permanent / https://%{HTTP_HOST}/
+    RewriteEngine On
+    RewriteCond %{HTTP_HOST} ^([^:]+)(:[0-9]+)?$
+    RewriteRule ^(.*)\$ https://%1${PORT_SUFFIX}/\$1 [R=301,L]
     ErrorLog /proc/self/fd/2
     CustomLog /proc/self/fd/1 combined
 </VirtualHost>
