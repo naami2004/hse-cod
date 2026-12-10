@@ -193,14 +193,29 @@ class SetupWizardTest extends TestCase
             'cod.setup.token_file' => storage_path('app/setup-token-absent-in-tests.txt'),
         ]);
 
-        $this->get(route('setup.index'))
-            ->assertOk()
-            ->assertViewIs('setup.token')
-            ->assertViewHas('tokenUnavailable', true);
+        // The entrypoint-generated app_key.txt fallback must also be absent.
+        $appKeyFile = storage_path('app/app_key.txt');
+        $appKeyBackup = $appKeyFile.'.bak-test';
+        $movedAppKey = false;
+        if (is_file($appKeyFile)) {
+            rename($appKeyFile, $appKeyBackup);
+            $movedAppKey = true;
+        }
 
-        $this->post(route('setup.token'), ['token' => 'anything'])
-            ->assertSessionHasErrors('token');
-        $this->assertFalse((bool) session('setup_verified'));
+        try {
+            $this->get(route('setup.index'))
+                ->assertOk()
+                ->assertViewIs('setup.token')
+                ->assertViewHas('tokenUnavailable', true);
+
+            $this->post(route('setup.token'), ['token' => 'anything'])
+                ->assertSessionHasErrors('token');
+            $this->assertFalse((bool) session('setup_verified'));
+        } finally {
+            if ($movedAppKey && is_file($appKeyBackup)) {
+                rename($appKeyBackup, $appKeyFile);
+            }
+        }
     }
 
     public function test_reset_env_unlocks_the_wizard_after_completion(): void
