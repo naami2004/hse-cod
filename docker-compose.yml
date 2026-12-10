@@ -13,9 +13,9 @@
 #
 # Usage:
 #   cp .env.example .env        # fill in the secrets (openssl rand -hex 24)
-#   docker compose pull         # naami2000/fossnaami:v1.0.0 from Docker Hub
-#   docker compose up -d --no-build
-#   (contributors: docker compose up -d --build builds the image locally)
+#   docker compose up -d        # pulls naami2000/fossnaami:v1.0.0 + mariadb
+#   (contributors: add -f docker-compose.build.yml and --build to build
+#    the image from source instead of pulling it)
 #   open http://<host>:8080     # first-run setup wizard (SETUP_TOKEN in app logs)
 #
 # Services: db (MariaDB, internal only), app (Apache/PHP), worker (queue).
@@ -83,9 +83,10 @@ services:
       - "com.hse.cod.service=db"
 
   app:
-    build:
-      context: .
-      dockerfile: Dockerfile
+    # No build section on purpose: a plain `docker compose up -d` pulls this
+    # published image from Docker Hub. Contributors who want to build from
+    # source use the override: docker compose -f docker-compose.yml
+    # -f docker-compose.build.yml up -d --build
     image: naami2000/fossnaami:${APP_IMAGE_TAG:-v1.0.0}
     restart: unless-stopped
     env_file:

@@ -1,0 +1,13 @@
+# Contributor override: build the app image from local source instead of
+# pulling naami2000/fossnaami from Docker Hub.
+#
+# Usage:
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
+#
+# The default docker-compose.yml intentionally has no build section so that
+# a plain `docker compose up -d` pulls the published Hub image.
+services:
+  app:
+    build:
+      context: .
+      dockerfile: Dockerfile

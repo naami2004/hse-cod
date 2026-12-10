@@ -72,7 +72,9 @@ cp .env.example .env
 # Fill in the secrets (never commit a real .env):
 #   DB_PASSWORD, DB_ROOT_PASSWORD  -> openssl rand -hex 24   (two different values)
 #   APP_KEY                        -> base64:$(openssl rand -base64 32)
-docker compose pull && docker compose up -d --no-build
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb automatically
+# Contributors: build from source with
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose ps            # wait until app/worker show (healthy)
 docker compose logs app      # first boot prints the generated SETUP_TOKEN once
 ```
@@ -265,7 +267,8 @@ docker compose restart worker
 ## 10. Upgrade & rollback
 
 ```bash
-docker compose pull             # or: docker compose build --no-cache app
+docker compose pull             # updated Hub image (or build from source:
+                                # docker compose -f docker-compose.yml -f docker-compose.build.yml build app)
 docker compose up -d            # migrations run automatically on app start
 docker compose restart worker   # ALWAYS after an upgrade touching mail/jobs
 ```
@@ -357,7 +360,9 @@ deploying organisation.
 
 ```bash
 cp .env.example .env   # secrets : openssl rand -hex 24 ; APP_KEY : base64:$(openssl rand -base64 32)
-docker compose pull && docker compose up -d --no-build
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb automatically
+# Contributors: build from source with
+#   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose logs app   # le SETUP_TOKEN généré est affiché une fois
 ```
 
