@@ -30,6 +30,16 @@ HSE-COD is a web application designed to:
 - **Career accounts**: local inspectors managed by administrators, plus an
   optional Active Directory (LDAP bind) login configured in the setup wizard
 
+## Screenshots
+
+| Dashboard | Laureates podium |
+|---|---|
+| ![Dashboard](docs/screenshots/dashboard.png) | ![Laureates](docs/screenshots/Laureats.png) |
+
+| Login | Anonymous COD form |
+|---|---|
+| ![Login](docs/screenshots/Login.png) | ![Anonymous COD form](docs/screenshots/cod_anonyme.png) |
+
 ## Technology Stack
 
 | Layer | Technology |
