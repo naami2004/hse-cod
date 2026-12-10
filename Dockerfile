@@ -110,6 +110,9 @@ ENV DB_CONNECTION=mysql CACHE_STORE=database SESSION_DRIVER=file QUEUE_CONNECTIO
 
 LABEL org.opencontainers.image.title="HSE-COD" \
       org.opencontainers.image.description="HSE-COD application (Apache/mod_php, Laravel)" \
+      org.opencontainers.image.authors="Hichem Naami" \
+      org.opencontainers.image.licenses="Apache-2.0" \
+      org.opencontainers.image.copyright="Copyright 2026 Hichem Naami" \
       com.hse.cod.project="hse-cod-test"
 
 HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
