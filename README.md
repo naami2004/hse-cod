@@ -12,7 +12,7 @@ queue worker + MariaDB): no host PHP installation is required.
 ## Quick start
 cp .env.example .env   # fill DB_PASSWORD / DB_ROOT_PASSWORD
 docker compose up -d   # pulls naami2000/fossnaami:v1.0.1 + mariadb automatically
-# open http://IP-ADDRESS:8080 — the first-run banner in the app logs shows the exact setup URL
+open http://IP-ADDRESS:8080 — the first-run banner in the app logs shows the exact setup URL
 
 ## Overview
 
