@@ -37,6 +37,28 @@ if [ -z "${APP_KEY:-}" ] && [ -n "${APP_SECRET_KEY:-}" ]; then
     echo "[entrypoint] APP_KEY derived from APP_SECRET_KEY."
 fi
 
+# APP_KEY auto-generation: a fresh deployment whose .env left both APP_KEY
+# and APP_SECRET_KEY empty would otherwise fail every request with
+# "No application encryption key has been specified". Generate once and
+# persist in the app_storage volume so sessions/encrypted settings survive
+# container recreation.
+APP_KEY_FILE="/var/www/html/storage/app/app_key.txt"
+if [ -z "${APP_KEY:-}" ]; then
+    if [ -s "${APP_KEY_FILE}" ]; then
+        APP_KEY="$(cat "${APP_KEY_FILE}")"
+        export APP_KEY
+        echo "[entrypoint] Reusing persisted APP_KEY from ${APP_KEY_FILE}"
+    else
+        APP_KEY="base64:$(php -r 'echo base64_encode(random_bytes(32));')"
+        export APP_KEY
+        mkdir -p "$(dirname "${APP_KEY_FILE}")"
+        printf '%s\n' "${APP_KEY}" > "${APP_KEY_FILE}"
+        chmod 600 "${APP_KEY_FILE}" || true
+        chown www-data:www-data "${APP_KEY_FILE}" || true
+        echo "[entrypoint] Generated APP_KEY and persisted it to ${APP_KEY_FILE}"
+    fi
+fi
+
 # Argument passthrough (validation / overrides): any explicit command other
 # than the default server command skips setup and is exec'd directly.
 if [ $# -gt 0 ] && [ "$1" != "apache2-foreground" ]; then
