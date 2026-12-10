@@ -34,9 +34,11 @@ return Application::configure(basePath: dirname(__DIR__))
         // Run the setup gate before authentication so first-run visitors are
         // sent straight to the wizard instead of via the login redirect.
         // (prependToPriorityList keeps Laravel's default priority list intact;
-        // calling priority([...]) would REPLACE it and break ordering.)
+        // calling priority([...]) would REPLACE it and break ordering. The
+        // default list contains the AuthenticatesRequests *interface*, which
+        // is what the Authenticate middleware matches via its interfaces.)
         $middleware->prependToPriorityList(
-            \Illuminate\Auth\Middleware\Authenticate::class,
+            \Illuminate\Contracts\Auth\Middleware\AuthenticatesRequests::class,
             SetupGate::class,
         );
     })
