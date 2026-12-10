@@ -20,6 +20,9 @@ queue worker + MariaDB): no host PHP installation is required.
 > app to HTTPS mode, `http://<host>:8080/` redirects to
 > `https://<host>:8443/` — use that HTTPS address from then on (accept the
 > self-signed certificate warning if you generated one in the wizard).
+> The startup banner prints this URL using `PUBLIC_BASE_URL` (or a
+> non-localhost `APP_URL`/`APP_FQDN`) — set it in `.env` to the server
+> address users actually use (IP or hostname), not `localhost`.
 >
 > **2. `APP_KEY` and `SETUP_TOKEN` may both be left empty.** On first boot
 > the entrypoint auto-generates both and persists them together in

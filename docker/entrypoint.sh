@@ -270,8 +270,23 @@ SETUP_DONE=$(php -r '
     } catch (Exception $e) { echo ""; }
 ' 2>/dev/null || true)
 if [ "${SETUP_DONE}" != "1" ]; then
-    SETUP_URL="${APP_URL:-http://localhost:${HOST_HTTP_PORT:-8080}}"
-    SETUP_URL="${SETUP_URL%/}/setup"
+    # Public base URL as users reach this server: explicit PUBLIC_BASE_URL
+    # wins, then a non-localhost APP_URL / APP_FQDN, then localhost fallback
+    # (same-machine access). Host-port part comes from HOST_HTTP_PORT.
+    SETUP_BASE="${PUBLIC_BASE_URL:-}"
+    if [ -z "${SETUP_BASE}" ]; then
+        case "${APP_URL:-}" in
+            ""|"http://localhost"*|"https://localhost"*|"http://127.0.0.1"*|"https://127.0.0.1"*) ;;
+            *) SETUP_BASE="${APP_URL}" ;;
+        esac
+    fi
+    if [ -z "${SETUP_BASE}" ] && [ -n "${APP_FQDN:-}" ] && [ "${APP_FQDN}" != "localhost" ]; then
+        SETUP_BASE="http://${APP_FQDN}:${HOST_HTTP_PORT:-8080}"
+    fi
+    if [ -z "${SETUP_BASE}" ]; then
+        SETUP_BASE="http://localhost:${HOST_HTTP_PORT:-8080}"
+    fi
+    SETUP_URL="${SETUP_BASE%/}/setup"
     printf '\n'
     printf '\033[1;36m================================================================\033[0m\n'
     printf '\033[1;36m==\033[0m  \033[1;33mHSE-COD FIRST-RUN SETUP REQUIRED\033[0m\n'

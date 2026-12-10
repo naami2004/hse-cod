@@ -103,6 +103,9 @@ services:
       # Advertised to the entrypoint/network watcher so the HTTP->HTTPS
       # redirect can point at the mapped host port (not container 443):
       HOST_HTTPS_PORT: ${HOST_HTTPS_PORT:-8443}
+      # Public base URL for the first-run setup banner (defaults to a
+      # non-localhost APP_URL / APP_FQDN, else localhost):
+      PUBLIC_BASE_URL: ${PUBLIC_BASE_URL:-}
     # Domain controllers must resolve by name for AD logins — uncomment
     # (and adapt) on sites whose DNS is unreachable from Docker networks:
     # extra_hosts: ["srv-dc01.example.local:10.0.0.10"]
