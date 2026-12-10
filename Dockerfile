@@ -33,7 +33,7 @@ RUN --mount=type=cache,target=/root/.cache/composer \
 FROM base AS runtime
 
 RUN a2dismod mpm_event \
-    && a2enmod mpm_prefork rewrite \
+    && a2enmod mpm_prefork rewrite ssl alias \
     && a2dismod status || true
 
 COPY --from=composer:2 /usr/bin/composer /usr/bin/composer
@@ -47,7 +47,8 @@ COPY docker/generic-logo.svg public/favicon.svg
 
 COPY docker/apache.conf /etc/apache2/sites-available/000-default.conf
 COPY docker/entrypoint.sh /usr/local/bin/hse-entrypoint.sh
-RUN chmod +x /usr/local/bin/hse-entrypoint.sh
+COPY docker/apply-network.sh /usr/local/bin/hse-apply-network.sh
+RUN chmod +x /usr/local/bin/hse-entrypoint.sh /usr/local/bin/hse-apply-network.sh
 
 # Autoloader: try a full package discovery at build time (no .env / DB here);
 # if it fails, ship the no-scripts autoloader and let the app discover
@@ -79,4 +80,4 @@ HEALTHCHECK --interval=30s --timeout=5s --start-period=60s --retries=3 \
 
 ENTRYPOINT ["/usr/local/bin/hse-entrypoint.sh"]
 CMD ["apache2-foreground"]
-EXPOSE 80
+EXPOSE 80 443

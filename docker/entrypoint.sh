@@ -31,6 +31,8 @@ cd "${APP_ROOT}"
 mkdir -p \
     storage/app/private/cods \
     storage/app/public \
+    storage/app/setup/tls \
+    storage/app/ldap \
     storage/framework/cache/data \
     storage/framework/sessions \
     storage/framework/views \
@@ -39,6 +41,9 @@ mkdir -p \
 touch storage/logs/laravel.log
 chown -R www-data:www-data storage bootstrap/cache || true
 chmod -R u+rwX,go+rX storage bootstrap/cache || true
+# The wizard (www-data) writes TLS material and the network state here.
+chown www-data:www-data storage/app/setup storage/app/setup/tls storage/app/ldap 2>/dev/null || true
+chmod 750 storage/app/setup storage/app/setup/tls storage/app/ldap 2>/dev/null || true
 
 # --- SETUP_TOKEN (Phase 3 wizard will consume it) ---------------------------
 TOKEN_FILE="${APP_ROOT}/storage/app/setup_token.txt"
@@ -93,8 +98,30 @@ else
     fi
 fi
 
-# Setup-completion detection (redirect to the wizard when setup is not done)
-# arrives in Phase 3; Phase 1 always serves the application directly.
-echo "[entrypoint] setup_completed detection arrives in Phase 3"
+# --- Network state (setup wizard, Phase 3) -----------------------------------
+# Apply the wizard's network.json (HTTP/HTTPS) before Apache starts, then
+# watch it: every change is re-applied and Apache gracefully restarts.
+if [ -s "${APP_ROOT}/storage/app/setup/network.json" ]; then
+    /usr/local/bin/hse-apply-network.sh || echo "[entrypoint] WARNING: initial network apply failed; keeping packaged Apache configuration."
+fi
+
+(
+    last_hash=""
+    while true; do
+        if [ -s "${APP_ROOT}/storage/app/setup/network.json" ]; then
+            current_hash="$(sha256sum "${APP_ROOT}/storage/app/setup/network.json" 2>/dev/null | cut -d' ' -f1)"
+            if [ -n "${current_hash}" ] && [ -n "${last_hash}" ] && [ "${current_hash}" != "${last_hash}" ]; then
+                echo "[entrypoint] network.json changed; applying and gracefully restarting Apache."
+                if /usr/local/bin/hse-apply-network.sh; then
+                    apachectl graceful || echo "[entrypoint] WARNING: apachectl graceful failed."
+                else
+                    echo "[entrypoint] WARNING: network apply failed; keeping current Apache configuration."
+                fi
+            fi
+            [ -n "${current_hash}" ] && last_hash="${current_hash}"
+        fi
+        sleep 2
+    done
+) &
 
 exec docker-php-entrypoint apache2-foreground

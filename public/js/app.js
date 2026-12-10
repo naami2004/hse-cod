@@ -373,6 +373,69 @@
         }
     }
 
+    /* Setup wizard toggles ----------------------------------------------- */
+
+    function initWizardToggles() {
+        var controls = document.querySelectorAll('[data-wizard-toggle], [data-wizard-targets]');
+        if (!controls.length) {
+            return;
+        }
+
+        function setPanelVisible(panel, visible) {
+            panel.classList.toggle('d-none', !visible);
+            if (visible) {
+                panel.removeAttribute('hidden');
+            } else {
+                panel.setAttribute('hidden', '');
+            }
+        }
+
+        function syncCheckbox(control) {
+            var target = control.getAttribute('data-wizard-targets') || control.getAttribute('data-wizard-toggle');
+            if (!target) {
+                return;
+            }
+            document.querySelectorAll('[data-wizard-panel]').forEach(function (panel) {
+                if (panel.getAttribute('data-wizard-panel') === target && !panel.hasAttribute('data-wizard-panel-value')) {
+                    setPanelVisible(panel, control.checked);
+                }
+            });
+        }
+
+        function syncRadioGroup(name) {
+            var checked = null;
+            controls.forEach(function (control) {
+                if (control.name === name && control.type === 'radio' && control.checked) {
+                    checked = control;
+                }
+            });
+            document.querySelectorAll('[data-wizard-panel]').forEach(function (panel) {
+                if (panel.getAttribute('data-wizard-panel') !== name) {
+                    return;
+                }
+                var value = panel.getAttribute('data-wizard-panel-value');
+                setPanelVisible(panel, !!checked && (value === null || value === checked.value));
+            });
+        }
+
+        var radioGroups = {};
+        controls.forEach(function (control) {
+            control.addEventListener('change', function () {
+                if (control.type === 'radio') {
+                    syncRadioGroup(control.name);
+                } else if (control.type === 'checkbox') {
+                    syncCheckbox(control);
+                }
+            });
+            if (control.type === 'radio' && control.name) {
+                radioGroups[control.name] = true;
+            } else if (control.type === 'checkbox') {
+                syncCheckbox(control);
+            }
+        });
+        Object.keys(radioGroups).forEach(syncRadioGroup);
+    }
+
     /* Boot ----------------------------------------------------------------- */
 
     function boot() {
@@ -383,6 +446,7 @@
         initCharCounters();
         initSubmitOnce();
         initErrorSummary();
+        initWizardToggles();
     }
 
     if (document.readyState === 'loading') {

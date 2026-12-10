@@ -31,6 +31,8 @@
         <!-- Tests never seed the local administrator: the hash belongs to the installation. -->
         <env name="HSE_LOCAL_ADMIN_PASSWORD_HASH" value="" force="true"/>
         <env name="PULSE_ENABLED" value="false"/>
+        <!-- The setup gate stays off for the pre-existing suite; SetupWizardTest opts in. -->
+        <env name="SETUP_WIZARD_ENABLED" value="false" force="true"/>
         <env name="QUEUE_CONNECTION" value="sync"/>
         <env name="MAIL_MAILER" value="array" force="true"/>
         <env name="SESSION_DRIVER" value="array" force="true"/>

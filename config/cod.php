@@ -123,4 +123,18 @@ return [
         'display_name' => env('HSE_LOCAL_ADMIN_DISPLAY_NAME', 'Administrateur local'),
     ],
 
+    /*
+    | First-run setup wizard (portable Docker image). The token comes from
+    | SETUP_TOKEN, or from the file the entrypoint persists under
+    | storage/app/setup_token.txt when the variable is empty. RESET_SETUP=true
+    | re-opens the wizard after completion. SETUP_WIZARD_ENABLED=false (the
+    | phpunit default) disables the SetupGate entirely.
+    */
+    'setup' => [
+        'enabled' => filter_var(env('SETUP_WIZARD_ENABLED', true), FILTER_VALIDATE_BOOLEAN),
+        'token' => env('SETUP_TOKEN'),
+        'token_file' => env('SETUP_TOKEN_FILE'),
+        'allow_reset' => filter_var(env('RESET_SETUP', false), FILTER_VALIDATE_BOOLEAN),
+    ],
+
 ];

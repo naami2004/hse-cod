@@ -28,6 +28,7 @@ use App\Http\Controllers\LaureatePublicController;
 use App\Http\Controllers\LocaleController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\Public\DepartmentCodController;
+use App\Http\Controllers\SetupController;
 use App\Http\Controllers\ThemeController;
 use Illuminate\Support\Facades\Route;
 
@@ -42,6 +43,19 @@ use Illuminate\Support\Facades\Route;
 | by their own slices using the contract names. Never rename an existing route.
 |
 */
+
+// First-run setup wizard (portable Docker image). The SetupGate middleware
+// funnels every other route here until setup is complete.
+Route::middleware('locale')->group(function () {
+    Route::get('/setup', [SetupController::class, 'index'])->name('setup.index');
+    Route::post('/setup/token', [SetupController::class, 'token'])
+        ->middleware('throttle:10,1')
+        ->name('setup.token');
+    Route::get('/setup/step/{step}', [SetupController::class, 'stepShow'])->name('setup.step.show');
+    Route::post('/setup/step/{step}', [SetupController::class, 'stepStore'])->name('setup.step.store');
+    Route::post('/setup/complete', [SetupController::class, 'complete'])->name('setup.complete');
+    Route::get('/setup/checklist', [SetupController::class, 'checklist'])->name('setup.checklist');
+});
 
 Route::middleware(['guest', 'locale'])->group(function () {
     Route::get('/login', [LoginController::class, 'show'])->name('login');

@@ -63,6 +63,33 @@ class AppSetting extends Model
     }
 
     /**
+     * Upsert a setting. Scalars are stored verbatim; arrays become JSON.
+     */
+    public static function setValue(string $key, mixed $value, ?int $updatedByUserId = null): void
+    {
+        $type = 'string';
+        $stored = $value;
+
+        if (is_array($value)) {
+            $type = 'json';
+            $stored = json_encode($value);
+        } elseif (is_bool($value)) {
+            $type = 'bool';
+            $stored = $value ? '1' : '0';
+        } elseif (is_int($value)) {
+            $type = 'int';
+            $stored = (string) $value;
+        } elseif ($value !== null) {
+            $stored = (string) $value;
+        }
+
+        static::query()->updateOrCreate(
+            ['key' => $key],
+            ['value' => $stored, 'type' => $type, 'updated_by_user_id' => $updatedByUserId],
+        );
+    }
+
+    /**
      * Public URL of the uploaded company logo, or null when none is stored.
      */
     public static function companyLogoUrl(): ?string

@@ -6,6 +6,7 @@ use App\Models\User;
 use App\Services\Auth\DirectoryAuthenticator;
 use App\Services\Auth\LdapDirectoryAuthenticator;
 use App\Services\Auth\LoginService;
+use App\Services\Setup\SetupService;
 use Illuminate\Cache\RateLimiting\Limit;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Gate;
@@ -59,5 +60,9 @@ class AppServiceProvider extends ServiceProvider
         RateLimiter::for('department-link', function (Request $request) {
             return Limit::perMinute(30)->by('dept-link|'.$request->ip());
         });
+
+        // First-run setup: once completed, the stored AD/SMTP settings (and
+        // the uploaded CA bundle) override the environment configuration.
+        app(SetupService::class)->applyRuntimeOverrides();
     }
 }
