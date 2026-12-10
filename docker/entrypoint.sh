@@ -131,6 +131,24 @@ else
     if [ "${RUN_MIGRATIONS:-true}" != "false" ]; then
         echo "[entrypoint] Running migrations (RUN_MIGRATIONS=${RUN_MIGRATIONS:-true}) ..."
         php artisan migrate --force
+
+        # First boot only: seed reference data (statuses, types, sites,
+        # departments, locations, default settings, example AD groups).
+        # Seeders are updateOrCreate-based, so running them on every boot
+        # would overwrite admin/wizard customizations — hence the empty check.
+        STATUS_COUNT=$(php -r '
+            $h = getenv("DB_HOST"); $p = getenv("DB_PORT") ?: "3306";
+            $d = getenv("DB_DATABASE") ?: ""; $u = getenv("DB_USERNAME") ?: "";
+            $pw = getenv("DB_PASSWORD") ?: "";
+            try {
+                $pdo = new PDO("mysql:host=$h;port=$p;dbname=$d", $u, $pw, array(PDO::ATTR_TIMEOUT => 3));
+                echo (int) $pdo->query("SELECT COUNT(*) FROM cod_statuses")->fetchColumn();
+            } catch (Exception $e) { echo "1"; }
+        ' 2>/dev/null || echo "1")
+        if [ "${STATUS_COUNT}" = "0" ]; then
+            echo "[entrypoint] Empty reference data detected; seeding defaults ..."
+            php artisan db:seed --force
+        fi
     else
         echo "[entrypoint] RUN_MIGRATIONS=false; skipping migrations."
     fi
