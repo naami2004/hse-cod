@@ -16,7 +16,7 @@ return [
     ],
 
     'type' => [
-        'anomalie' => 'شذوذ',
+        'anomalie' => 'خلل أو خطأ',
         'comportement_dangereux' => 'سلوك خطير',
         'comportement_positif' => 'سلوك إيجابي',
         'situation_dangereuse' => 'وضع خطير',

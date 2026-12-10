@@ -15,7 +15,7 @@ class CodTypeSeeder extends Seeder
      * @var list<array{code: string, name_fr: string, name_en: string, name_ar: string, paper_case_code: string|null, sort_order: int}>
      */
     public const COD_TYPES = [
-        ['code' => 'anomalie', 'name_fr' => 'Anomalie', 'name_en' => 'Anomaly', 'name_ar' => 'شذوذ', 'paper_case_code' => 'anomalie', 'sort_order' => 1],
+        ['code' => 'anomalie', 'name_fr' => 'Anomalie', 'name_en' => 'Anomaly', 'name_ar' => 'خلل أو خطأ', 'paper_case_code' => 'anomalie', 'sort_order' => 1],
         ['code' => 'comportement_dangereux', 'name_fr' => 'Comportement dangereux', 'name_en' => 'Dangerous behavior', 'name_ar' => 'سلوك خطير', 'paper_case_code' => null, 'sort_order' => 2],
         ['code' => 'comportement_positif', 'name_fr' => 'Comportement positif', 'name_en' => 'Positive behavior', 'name_ar' => 'سلوك إيجابي', 'paper_case_code' => 'bon_comportement', 'sort_order' => 3],
         ['code' => 'situation_dangereuse', 'name_fr' => 'Situation dangereuse', 'name_en' => 'Dangerous situation', 'name_ar' => 'وضع خطير', 'paper_case_code' => null, 'sort_order' => 4],
