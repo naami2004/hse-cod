@@ -127,6 +127,14 @@ services:
     volumes:
       - app_storage:/var/www/html/storage/app
       - kerberos:/var/www/html/kerberos-data
+    # The worker has no HTTP listener; the image HEALTHCHECK (curl /login)
+    # would always fail here, so probe the queue process instead.
+    healthcheck:
+      test: ["CMD-SHELL", "pgrep -f 'artisan queue:work' >/dev/null"]
+      interval: 30s
+      timeout: 5s
+      retries: 3
+      start_period: 30s
     labels:
       - "com.hse.cod.project=hse-cod"
       - "com.hse.cod.service=worker"
