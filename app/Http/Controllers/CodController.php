@@ -8,6 +8,7 @@ use App\Models\Cod;
 use App\Models\CodStatus;
 use App\Models\CodType;
 use App\Models\Department;
+use App\Models\Laureate;
 use App\Models\Location;
 use App\Models\Site;
 use App\Services\AnonymousCaptcha;
@@ -18,8 +19,11 @@ use App\Services\CodWorkflow;
 use App\Services\DepartmentLinkService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Gate;
+use Illuminate\Support\Facades\Storage;
 use Illuminate\View\View;
+use Throwable;
 
 class CodController extends Controller
 {
@@ -174,6 +178,56 @@ class CodController extends Controller
         return redirect()
             ->route('cods.show', $cod)
             ->with('success', __('cod.messages.updated', ['number' => $cod->number]));
+    }
+
+    /**
+     * Creator-only deletion while the COD is still at `lance` (CodPolicy::delete).
+     * The audit row is written first (audit_logs has no FK to cods, so it
+     * survives the deletion); children cascade except laureates, whose FK
+     * restricts deletion, so they are removed in the same transaction
+     * (PurgeCods pattern). Photo files are removed after the commit.
+     */
+    public function destroy(Request $request, Cod $cod, AuditLogger $audit): RedirectResponse
+    {
+        Gate::authorize('delete', $cod);
+
+        $number = $cod->number;
+        $paths = $cod->attachments()->pluck('path')->all();
+
+        DB::transaction(function () use ($request, $cod, $audit, $number): void {
+            $audit->log(
+                'cod.deleted',
+                $cod,
+                $request->user(),
+                ['number' => $number, 'status' => $cod->status?->code],
+                null,
+                $request,
+            );
+
+            // laureates.cod_id is restrictOnDelete; every other child
+            // (attachments, comments, status history, signature, department
+            // links) cascades from the cods foreign keys.
+            Laureate::query()->where('cod_id', $cod->getKey())->delete();
+
+            $cod->delete();
+        });
+
+        $disk = Storage::disk(CodCreationService::DISK);
+        foreach ($paths as $path) {
+            try {
+                if ($disk->exists($path)) {
+                    $disk->delete($path);
+                }
+            } catch (Throwable) {
+                // The COD is already gone; a leftover file is surfaced by
+                // monitoring, not by failing the deletion (PurgeCods pattern).
+            }
+        }
+        $disk->deleteDirectory('cods/'.$cod->getKey());
+
+        return redirect()
+            ->route('home')
+            ->with('success', __('cod.messages.deleted', ['number' => $number]));
     }
 
     /**

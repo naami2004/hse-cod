@@ -27,6 +27,18 @@ class CodPolicy
             && ! $cod->signature()->exists();
     }
 
+    /**
+     * Creator-only deletion, only while the COD is still at `lance`:
+     * as soon as HSE changes the status the COD can no longer be deleted.
+     * No override for privileged roles (same rule as update, minus the
+     * signature guard: a signature only exists on a closed COD).
+     */
+    public function delete(User $user, Cod $cod): bool
+    {
+        return $cod->initiator_id === $user->getKey()
+            && $cod->status?->code === CodStatus::CODE_LANCE;
+    }
+
     public function comment(User $user, Cod $cod): bool
     {
         return $user->canViewAllCods();

@@ -77,7 +77,7 @@ cp .env.example .env
 # Fill in the secrets (never commit a real .env):
 #   DB_PASSWORD, DB_ROOT_PASSWORD  -> openssl rand -hex 24   (two different values)
 #   APP_KEY                        -> base64:$(openssl rand -base64 32)
-docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb automatically
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.2 + mariadb automatically
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose ps            # wait until app/worker show (healthy)
@@ -296,7 +296,7 @@ the problem.
 
 ```bash
 # Export the application image (the database image is public):
-docker save naami2000/fossnaami:v1.0.0 | gzip > hse-cod_latest.tar.gz
+docker save naami2000/fossnaami:v1.0.2 | gzip > hse-cod_latest.tar.gz
 sha256sum hse-cod_latest.tar.gz > hse-cod_latest.tar.gz.sha256
 
 # Clean-machine install from the tarball (compose file + .env as in §2):
@@ -305,9 +305,9 @@ gzip -dc hse-cod_latest.tar.gz | docker load
 docker compose up -d --no-build
 
 # Optional: publish to a private registry
-docker tag naami2000/fossnaami:v1.0.0 registry.example.local/fossnaami:1.0.0
-docker push registry.example.local/fossnaami:1.0.0
-# then set APP_IMAGE_TAG=1.0.0 and image: registry.example.local/fossnaami:${APP_IMAGE_TAG}
+docker tag naami2000/fossnaami:v1.0.2 registry.example.local/fossnaami:1.0.2
+docker push registry.example.local/fossnaami:1.0.2
+# then set APP_IMAGE_TAG=1.0.2 and image: registry.example.local/fossnaami:${APP_IMAGE_TAG}
 ```
 
 ## 12. Troubleshooting
@@ -387,7 +387,7 @@ Copyright © 2026 Hichem Naami. Licensed under the Apache License, Version 2.0
 
 ```bash
 cp .env.example .env   # secrets : openssl rand -hex 24 ; APP_KEY : base64:$(openssl rand -base64 32)
-docker compose up -d             # pulls naami2000/fossnaami:v1.0.0 + mariadb automatically
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.2 + mariadb automatically
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose logs app   # bannière colorée avec l'URL du wizard au premier démarrage
