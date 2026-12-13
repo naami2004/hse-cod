@@ -62,6 +62,16 @@
                 <i class="bi bi-pencil-square" aria-hidden="true"></i> {{ __('ui.common.edit') }}
             </a>
         @endcan
+        @can('delete', $cod)
+            <form method="POST" action="{{ route('cods.destroy', $cod) }}" class="d-inline"
+                onsubmit="return confirm('{{ __('cod.show.confirm_delete', ['number' => $cod->number]) }}');">
+                @csrf
+                @method('DELETE')
+                <button type="submit" class="btn btn-outline-danger">
+                    <i class="bi bi-trash" aria-hidden="true"></i> {{ __('cod.show.delete') }}
+                </button>
+            </form>
+        @endcan
         <a class="btn btn-hse-outline" href="{{ route('cods.index') }}">
             <i class="bi bi-arrow-left" aria-hidden="true"></i> {{ __('cod.show.back') }}
         </a>

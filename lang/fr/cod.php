@@ -83,6 +83,8 @@ return [
     ],
 
     'messages' => [
+        'deleted' => 'La COD :number a été supprimée.',
+        'delete_forbidden' => 'Vous ne pouvez pas supprimer cette COD : seul son créateur le peut, et uniquement tant qu’elle est au statut « Lancé ».',
         'updated' => 'La COD :number a été mise à jour.',
         'created' => 'La COD :number a été créée.',
         'captcha_invalid' => 'La vérification anti-robot est incorrecte. Veuillez réessayer.',
@@ -179,6 +181,8 @@ return [
         'anonymous_observer' => 'Anonyme',
         'not_set' => '—',
         'back' => 'Retour à la recherche',
+        'delete' => 'Supprimer la COD',
+        'confirm_delete' => 'Supprimer définitivement la COD :number ? Cette action est irréversible.',
     ],
 
     'workflow' => [

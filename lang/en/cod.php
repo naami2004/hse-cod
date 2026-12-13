@@ -83,6 +83,8 @@ return [
     ],
 
     'messages' => [
+        'deleted' => 'COD :number has been deleted.',
+        'delete_forbidden' => 'You cannot delete this COD: only its creator can, and only while it is still "Launched".',
         'updated' => 'COD :number has been updated.',
         'created' => 'COD :number has been created.',
         'captcha_invalid' => 'The anti-robot check is incorrect. Please try again.',
@@ -179,6 +181,8 @@ return [
         'anonymous_observer' => 'Anonymous',
         'not_set' => '—',
         'back' => 'Back to search',
+        'delete' => 'Delete the COD',
+        'confirm_delete' => 'Permanently delete COD :number? This action cannot be undone.',
     ],
 
     'workflow' => [

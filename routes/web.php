@@ -127,6 +127,10 @@ Route::middleware(['auth', 'active', 'locale'])->group(function () {
     Route::put('/cods/{cod}', [CodController::class, 'update'])
         ->whereNumber('cod')
         ->name('cods.update');
+    // Creator-only deletion while the COD is still at `lance` (CodPolicy::delete).
+    Route::delete('/cods/{cod}', [CodController::class, 'destroy'])
+        ->whereNumber('cod')
+        ->name('cods.destroy');
 
     // Numeric identifiers only: anything else is a 404, never a 500 (spec §8.3).
     Route::get('/cods/{cod}', [CodController::class, 'show'])
