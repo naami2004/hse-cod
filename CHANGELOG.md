@@ -4,6 +4,18 @@ All notable changes to the HSE-COD portable Docker image are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ·
 Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.0.3] - 2026-12-13
+
+### Fixed
+
+- **Vendored frontend assets missing from the published image.** The v1.0.2
+  image was built from an incomplete source transfer that dropped
+  `public/vendor/` (Bootstrap, Bootstrap Icons, Chart.js and the Cairo fonts),
+  so every page rendered unstyled (asset requests returned 404). v1.0.3 is
+  built from the complete GitHub sources (a `git archive` of this tag) and
+  includes all vendored assets. No application code changed between v1.0.2
+  and v1.0.3.
+
 ## [1.0.2] - 2026-12-13
 
 ### Added
