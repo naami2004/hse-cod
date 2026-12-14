@@ -138,6 +138,22 @@ class DepartmentLinkTest extends TestCase
             ->assertDontSee(__('cod.show.comments_title'));
     }
 
+    public function test_guest_selected_locale_applies_to_the_department_link_page(): void
+    {
+        // The locale switcher stores the choice in the session (first source
+        // resolved by SetLocale); the account-less department page must honour
+        // it like /login and the anonymous form do instead of the French default.
+        $cod = $this->assignedCod();
+        [, $token] = $this->makeLink($cod);
+
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('department-link.show', $token))
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee(__('cod.department_link.page_title', ['number' => $cod->number], 'ar'));
+    }
+
     public function test_an_expired_link_is_rejected(): void
     {
         $cod = $this->assignedCod();

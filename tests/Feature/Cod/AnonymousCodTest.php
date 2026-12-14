@@ -22,6 +22,19 @@ class AnonymousCodTest extends TestCase
         $this->assertNull($response->viewData('defaults')['observer_name']);
     }
 
+    public function test_guest_selected_locale_applies_to_the_anonymous_form(): void
+    {
+        // The locale switcher stores the choice in the session (first source
+        // resolved by SetLocale); the anonymous form must honour it like the
+        // login page does instead of falling back to the French default.
+        $this->withSession(['locale' => 'ar'])
+            ->get(route('cods.create'))
+            ->assertOk()
+            ->assertSee('lang="ar"', false)
+            ->assertSee('dir="rtl"', false)
+            ->assertSee(__('cod.anonymous_new', [], 'ar'));
+    }
+
     public function test_guest_creates_an_anonymous_cod_without_any_identity(): void
     {
         $response = $this->post(route('cods.store'), $this->anonymousPayload());

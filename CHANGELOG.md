@@ -13,8 +13,12 @@ Versioning: [Semantic Versioning](https://semver.org/).
   `public/vendor/` (Bootstrap, Bootstrap Icons, Chart.js and the Cairo fonts),
   so every page rendered unstyled (asset requests returned 404). v1.0.3 is
   built from the complete GitHub sources (a `git archive` of this tag) and
-  includes all vendored assets. No application code changed between v1.0.2
-  and v1.0.3.
+  includes all vendored assets. This v1.0.3 respin (same tag, new digest) also adds guest locale fixes:
+  the anonymous COD form and the account-less department-link page now
+  honour the selected language (wrapped in the `locale` middleware group,
+  like `/login`), with regression tests
+  (`test_guest_selected_locale_applies_to_the_anonymous_form`,
+  `test_guest_selected_locale_applies_to_the_department_link_page`).
 
 ## [1.0.2] - 2026-12-13
 

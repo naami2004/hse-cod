@@ -83,19 +83,28 @@ Route::middleware(['auth', 'active', 'locale'])->group(function () {
 Route::get('/brand/logo', [CompanyLogoController::class, 'show'])->name('brand.logo');
 
 // Public: an anonymous visitor may create a COD, and nothing else.
-Route::get('/cods/create', [CodController::class, 'create'])->name('cods.create');
-Route::post('/cods', [CodController::class, 'store'])
-    ->middleware('throttle:cod-create')
-    ->name('cods.store');
-Route::get('/cods/submitted', [CodController::class, 'submitted'])->name('cods.submitted');
+// The locale middleware applies the guest's selected language (session/cookie)
+// like on /login; without it this flow always fell back to the default locale.
+Route::middleware('locale')->group(function () {
+    Route::get('/cods/create', [CodController::class, 'create'])->name('cods.create');
+    Route::post('/cods', [CodController::class, 'store'])
+        ->middleware('throttle:cod-create')
+        ->name('cods.store');
+    Route::get('/cods/submitted', [CodController::class, 'submitted'])->name('cods.submitted');
+});
 
 // Account-less department page (spec §8.8): signed token only.
-Route::get('/d/{token}', [DepartmentCodController::class, 'show'])
-    ->middleware('throttle:department-link')
-    ->name('department-link.show');
-Route::post('/d/{token}', [DepartmentCodController::class, 'submit'])
-    ->middleware('throttle:department-link')
-    ->name('department-link.submit');
+// The locale middleware applies the guest's selected language (session/cookie)
+// like on /login and the anonymous flow; without it this flow always fell
+// back to the default locale.
+Route::middleware('locale')->group(function () {
+    Route::get('/d/{token}', [DepartmentCodController::class, 'show'])
+        ->middleware('throttle:department-link')
+        ->name('department-link.show');
+    Route::post('/d/{token}', [DepartmentCodController::class, 'submit'])
+        ->middleware('throttle:department-link')
+        ->name('department-link.submit');
+});
 
 Route::middleware(['auth', 'active', 'locale'])->group(function () {
     Route::get('/', [DashboardController::class, 'index'])->name('home');
