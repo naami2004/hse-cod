@@ -162,7 +162,9 @@
                                 @endphp
                                 <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0">
                                     <span class="flex-grow-1 text-break min-w-0">
-                                        <bdi class="fw-semibold">{{ $internalFile->original_name }}</bdi>
+                                        <a class="hse-filename-link fw-semibold"
+                                            href="{{ route('cods.internal-attachments.download', [$cod, $internalFile]) }}"
+                                            aria-label="{{ __('cod.internal_files.download_file', ['filename' => $internalFile->original_name]) }}"><bdi>{{ $internalFile->original_name }}</bdi></a>
                                         @if ($internalFileAddedAtDate !== null)
                                             <span class="ms-1" aria-hidden="true">-></span>
                                             <time class="ms-1 text-body-secondary" datetime="{{ $internalFileAddedAtDate->toIso8601String() }}">{{ $formatDateTime($internalFileAddedAtDate) }}</time>

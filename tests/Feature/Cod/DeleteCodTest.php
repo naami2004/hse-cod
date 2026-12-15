@@ -9,6 +9,7 @@ use App\Models\CodComment;
 use App\Models\CodStatus;
 use App\Models\CodStatusHistory;
 use App\Models\User;
+use App\Services\CodNumberGenerator;
 use Illuminate\Foundation\Testing\RefreshDatabase;
 use Illuminate\Support\Facades\Storage;
 use Tests\TestCase;
@@ -125,6 +126,28 @@ class DeleteCodTest extends TestCase
         $this->actingAs($inspector)->delete(route('cods.destroy', $cod))->assertForbidden();
 
         $this->assertNotNull($cod->fresh());
+    }
+
+    public function test_deleting_the_newest_cod_raises_the_floor_so_its_sequence_is_not_reused(): void
+    {
+        // QA #7 (hardening §D.3a): destroy must raiseFloor(year, seq) so the
+        // next create continues past the deleted sequence instead of
+        // reissuing the same number.
+        $owner = User::factory()->create();
+        $cod = Cod::factory()->create(['initiator_id' => $owner->getKey()]);
+        $year = (int) $cod->number_year;
+        $seq = (int) $cod->number_seq;
+
+        $this->actingAs($owner)
+            ->delete(route('cods.destroy', $cod))
+            ->assertRedirect(route('home'));
+
+        $this->assertNull($cod->fresh());
+        $this->assertSame($seq, CodNumberGenerator::floor($year));
+
+        $next = app(CodNumberGenerator::class)->next($year);
+        $this->assertSame($seq + 1, $next['seq']);
+        $this->assertNotSame($cod->number, $next['number']);
     }
 
     public function test_a_guest_is_redirected_to_the_login_page(): void

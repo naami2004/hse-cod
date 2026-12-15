@@ -15,6 +15,7 @@ use App\Models\Site;
 use App\Services\AnonymousCaptcha;
 use App\Services\AuditLogger;
 use App\Services\CodCreationService;
+use App\Services\CodNumberGenerator;
 use App\Services\CodSearchService;
 use App\Services\CodWorkflow;
 use App\Services\DepartmentLinkService;
@@ -193,12 +194,14 @@ class CodController extends Controller
         Gate::authorize('delete', $cod);
 
         $number = $cod->number;
+        $numberYear = (int) $cod->number_year;
+        $numberSeq = (int) $cod->number_seq;
         $paths = $cod->attachments()->pluck('path')->all();
         // Internal files cascade as rows; collect bytes before the
         // transaction and remove them after the commit (below).
         $paths = array_merge($paths, $cod->internalAttachments()->pluck('path')->all());
 
-        DB::transaction(function () use ($request, $cod, $audit, $number): void {
+        DB::transaction(function () use ($request, $cod, $audit, $number, $numberYear, $numberSeq): void {
             $audit->log(
                 'cod.deleted',
                 $cod,
@@ -214,6 +217,10 @@ class CodController extends Controller
             Laureate::query()->where('cod_id', $cod->getKey())->delete();
 
             $cod->delete();
+
+            // A deleted COD's sequence must never be reused: raise the
+            // year's floor past it (QA 2026-12-15 hardening, spec §D.3a).
+            CodNumberGenerator::raiseFloor($numberYear, $numberSeq);
         });
 
         $disk = Storage::disk(CodCreationService::DISK);

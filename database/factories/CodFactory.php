@@ -10,6 +10,7 @@ use App\Models\Location;
 use App\Models\Site;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use RuntimeException;
 
 /**
  * Relies on the seeded reference data (sites, locations, types, statuses).
@@ -23,10 +24,31 @@ class CodFactory extends Factory
     private static int $sequence = 0;
 
     /**
+     * Factories are test-only: refuse to build a COD against any database
+     * whose name does not end with `_test`. Without this guard a single
+     * `Cod::factory()->create()` in tinker on production wrote the probe
+     * row COD-2026-T09001 (seq 9001) and poisoned the whole year's sequence
+     * (2026-12-15 incident). The database name is injectable so the check
+     * can be unit-tested without a non-test connection.
+     */
+    public static function assertTestDatabase(?string $database = null): void
+    {
+        $database ??= (string) config('database.connections.'.config('database.default').'.database');
+
+        if (! str_ends_with($database, '_test')) {
+            throw new RuntimeException(
+                "CodFactory must never write outside a *_test database, got [{$database}]."
+            );
+        }
+    }
+
+    /**
      * @return array<string, mixed>
      */
     public function definition(): array
     {
+        static::assertTestDatabase();
+
         $location = Location::query()->where('code', 'TFT_USINE')->firstOrFail();
 
         return [
@@ -51,6 +73,8 @@ class CodFactory extends Factory
     public function configure(): static
     {
         return $this->afterMaking(function (Cod $cod): void {
+            static::assertTestDatabase();
+
             if ($cod->number === null) {
                 $seq = 9000 + (++self::$sequence);
                 $year = (int) ($cod->created_at?->year ?? now()->year);

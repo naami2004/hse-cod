@@ -58,6 +58,78 @@ class CreateCodTest extends TestCase
         );
     }
 
+    public function test_three_sequential_ui_creates_match_the_stored_pattern_shape(): void
+    {
+        // QA #1: under the stored pattern `{YYYY}-{SEQ:4}`, three sequential
+        // UI creates must render `2026-00xx`-shaped numbers (seqs n, n+1, n+2).
+        AppSetting::query()->updateOrCreate(
+            ['key' => AppSetting::KEY_COD_NUMBER_PATTERN],
+            ['value' => '{YYYY}-{SEQ:4}', 'type' => 'string'],
+        );
+        $user = User::factory()->create();
+
+        $this->actingAs($user)->post(route('cods.store'), $this->validPayload());
+        $this->actingAs($user)->post(route('cods.store'), $this->validPayload());
+        $this->actingAs($user)->post(route('cods.store'), $this->validPayload());
+
+        $year = now()->year;
+        $numbers = Cod::query()->orderBy('number_seq')->pluck('number')->all();
+        $this->assertSame(["{$year}-0001", "{$year}-0002", "{$year}-0003"], $numbers);
+        foreach ($numbers as $number) {
+            $this->assertMatchesRegularExpression('/^\d{4}-\d{4}$/', $number);
+        }
+        $this->assertSame([1, 2, 3], Cod::query()->orderBy('number_seq')->pluck('number_seq')->all());
+    }
+
+    public function test_a_factory_cod_pushes_the_generator_past_its_sequence(): void
+    {
+        // QA #3 (characterisation): a factory COD (seq 900x) in the test DB
+        // makes the generator's next() continue from max(seq)+1. This pins
+        // the `max()` semantics behind the 2026-12-15 incident.
+        $cod = Cod::factory()->create();
+
+        $next = app(CodNumberGenerator::class)->next((int) $cod->number_year);
+
+        $this->assertSame(((int) $cod->number_seq) + 1, $next['seq']);
+        $this->assertSame(
+            app(CodNumberGenerator::class)->format(
+                app(CodNumberGenerator::class)->pattern(),
+                (int) $cod->number_year,
+                ((int) $cod->number_seq) + 1,
+            ),
+            $next['number'],
+        );
+    }
+
+    public function test_changing_the_pattern_via_settings_keeps_existing_numbers(): void
+    {
+        // QA #4: a pattern change through the admin settings PUT applies to
+        // new CODs only; previously created numbers are never rewritten.
+        $user = User::factory()->create();
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($user)->post(route('cods.store'), $this->validPayload());
+        $first = Cod::query()->sole();
+        $year = now()->year;
+        $this->assertSame("COD-{$year}-0001", $first->number);
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), [
+                'cod_number_pattern' => '{YYYY}-{SEQ:4}',
+                'default_theme' => 'night',
+                'department_link_ttl_days' => 14,
+            ])
+            ->assertSessionHasNoErrors();
+
+        $this->actingAs($user)->post(route('cods.store'), $this->validPayload());
+
+        $this->assertSame("COD-{$year}-0001", $first->fresh()->number);
+        $this->assertSame(
+            ["COD-{$year}-0001", "{$year}-0002"],
+            Cod::query()->orderBy('number_seq')->pluck('number')->all(),
+        );
+    }
+
     public function test_sequence_restarts_for_another_year(): void
     {
         Cod::factory()->create()->forceFill(['number_year' => now()->year, 'number_seq' => 41])->save();

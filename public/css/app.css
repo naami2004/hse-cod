@@ -1561,6 +1561,18 @@ html[dir="rtl"] .hse-choice__label {
     outline-offset: 2px;
 }
 
+/* Internal attachment filename download link: theme link colour and focus
+   ring come from the global `a` / `:focus-visible` rules above; underline
+   only on hover/focus (mirrors .hse-status-bars__link). */
+.hse-filename-link {
+    text-decoration: none;
+}
+
+.hse-filename-link:hover,
+.hse-filename-link:focus-visible {
+    text-decoration: underline;
+}
+
 .hse-status-bars__track {
     height: 0.5rem;
     margin-top: 0.3rem;

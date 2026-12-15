@@ -2,6 +2,7 @@
 
 namespace Tests\Feature\Cod;
 
+use App\Models\AppSetting;
 use App\Models\Cod;
 use App\Models\CodAttachment;
 use App\Models\CodComment;
@@ -194,6 +195,13 @@ class PurgeCodsTest extends TestCase
 
     public function test_the_numbering_counter_is_reset_after_purge(): void
     {
+        // QA #5: after a purge the counter restarts at seq 1, rendered with
+        // the currently stored pattern.
+        AppSetting::query()->updateOrCreate(
+            ['key' => AppSetting::KEY_COD_NUMBER_PATTERN],
+            ['value' => '{YYYY}-{SEQ:4}', 'type' => 'string'],
+        );
+
         $cod = $this->codWithChildren();
         $year = (int) $cod->number_year;
         CodNumberGenerator::raiseFloor($year, (int) $cod->number_seq);
@@ -209,6 +217,7 @@ class PurgeCodsTest extends TestCase
             (new CodNumberGenerator)->format((new CodNumberGenerator)->pattern(), $year, 1),
             $next['number']
         );
+        $this->assertSame("{$year}-0001", $next['number']);
     }
 
     public function test_nothing_is_deleted_when_there_is_no_cod(): void
