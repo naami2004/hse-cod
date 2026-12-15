@@ -19,6 +19,7 @@ use App\Http\Controllers\CodCommentController;
 use App\Http\Controllers\CodController;
 use App\Http\Controllers\CodDepartmentAssignmentController;
 use App\Http\Controllers\CodExportController;
+use App\Http\Controllers\CodInternalAttachmentController;
 use App\Http\Controllers\CodSearchController;
 use App\Http\Controllers\CodStatusController;
 use App\Http\Controllers\CompanyLogoController;
@@ -172,6 +173,22 @@ Route::middleware(['auth', 'active', 'locale'])->group(function () {
         Route::post('/cods/{cod}/close', [CodClosureController::class, 'store'])
             ->whereNumber('cod')
             ->name('cods.close');
+        // Internal files (admin/inspector only, any status; no list endpoint —
+        // the list is view data on the COD detail page). SEC-24: ids are plain
+        // integers resolved manually after authorization (no implicit binding
+        // existence oracle); SEC-27: per-user throttles.
+        Route::post('/cods/{cod}/internal-attachments', [CodInternalAttachmentController::class, 'store'])
+            ->whereNumber('cod')
+            ->middleware('throttle:internal-attachments-store')
+            ->name('cods.internal-attachments.store');
+        Route::get('/cods/{cod}/internal-attachments/{internalAttachment}/download', [CodInternalAttachmentController::class, 'download'])
+            ->whereNumber(['cod', 'internalAttachment'])
+            ->middleware('throttle:internal-attachments-download')
+            ->name('cods.internal-attachments.download');
+        Route::delete('/cods/{cod}/internal-attachments/{internalAttachment}', [CodInternalAttachmentController::class, 'destroy'])
+            ->whereNumber(['cod', 'internalAttachment'])
+            ->middleware('throttle:internal-attachments-store')
+            ->name('cods.internal-attachments.destroy');
     });
 
     // Administration (architecture §5.1): role admin only.

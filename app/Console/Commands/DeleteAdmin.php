@@ -40,6 +40,7 @@ class DeleteAdmin extends Command
     private const INFORMATIONAL = [
         'app_settings (updated by)' => 'app_settings.updated_by_user_id',
         'cod_attachments (uploaded by)' => 'cod_attachments.uploaded_by_user_id',
+        'cod_internal_attachments (uploaded by)' => 'cod_internal_attachments.uploaded_by_user_id',
         'audit_logs (actor)' => 'audit_logs.actor_user_id',
     ];
 

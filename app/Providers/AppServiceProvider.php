@@ -61,6 +61,21 @@ class AppServiceProvider extends ServiceProvider
             return Limit::perMinute(30)->by('dept-link|'.$request->ip());
         });
 
+        // Internal COD attachments (SEC-27): per-user throttles so a
+        // compromised or malicious insider cannot script unbounded large
+        // uploads/downloads. Rate only — no size/count cap (owner R-2).
+        RateLimiter::for('internal-attachments-store', function (Request $request) {
+            $key = $request->user()?->getKey() ?? $request->ip();
+
+            return Limit::perMinute(30)->by('internal-store|'.$key);
+        });
+
+        RateLimiter::for('internal-attachments-download', function (Request $request) {
+            $key = $request->user()?->getKey() ?? $request->ip();
+
+            return Limit::perMinute(120)->by('internal-download|'.$key);
+        });
+
         // First-run setup: once completed, the stored AD/SMTP settings (and
         // the uploaded CA bundle) override the environment configuration.
         app(SetupService::class)->applyRuntimeOverrides();

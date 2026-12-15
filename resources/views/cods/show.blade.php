@@ -127,6 +127,103 @@
                 @endif
             </section>
 
+            {{-- Internal HSE files: separate card after the observer photos,
+                 before the internal comments. Rendered only for users allowed
+                 by CodPolicy::viewInternalAttachments (admin / HSE inspector);
+                 completely absent for everyone else. --}}
+            @can('viewInternalAttachments', $cod)
+                @php
+                    $internalFiles = $internalAttachments ?? collect();
+                    $canAddInternalFile = $canAddInternalAttachment
+                        ?? (auth()->user()?->can('addInternalAttachment', $cod) ?? false);
+                    $canDeleteInternalFiles = $canDeleteInternalAttachments
+                        ?? (auth()->user()?->can('deleteInternalAttachment', $cod) ?? false);
+                    $internalAttachmentAddedAtMap = $internalAttachmentAddedAt ?? [];
+                    $internalAttachmentUploadedByMap = $internalAttachmentUploadedBy ?? [];
+                @endphp
+                <section class="hse-card mt-3 mt-lg-4" aria-labelledby="internal-files-title">
+                    <h2 class="hse-card__title" id="internal-files-title" tabindex="-1">
+                        {{ __('cod.internal_files.title') }}
+                    </h2>
+                    <p class="text-body-secondary">{{ __('cod.internal_files.intro') }}</p>
+
+                    @if ($internalFiles->isEmpty())
+                        <p class="text-body-secondary mb-0">{{ __('cod.internal_files.empty') }}</p>
+                    @else
+                        <ul class="list-group list-group-flush mb-0">
+                            @foreach ($internalFiles as $internalFile)
+                                @php
+                                    $internalFileUploadedBy = $internalAttachmentUploadedByMap[$internalFile->getKey()] ?? null;
+                                    $internalFileAddedAt = $internalAttachmentAddedAtMap[$internalFile->getKey()] ?? null;
+                                    $internalFileAddedAtDate = $internalFileAddedAt === null ? null
+                                        : ($internalFileAddedAt instanceof \DateTimeInterface
+                                            ? $internalFileAddedAt
+                                            : \Illuminate\Support\Carbon::parse((string) $internalFileAddedAt));
+                                @endphp
+                                <li class="list-group-item d-flex flex-wrap align-items-center gap-2 px-0">
+                                    <span class="flex-grow-1 text-break min-w-0">
+                                        <bdi class="fw-semibold">{{ $internalFile->original_name }}</bdi>
+                                        @if ($internalFileAddedAtDate !== null)
+                                            <span class="ms-1" aria-hidden="true">-></span>
+                                            <time class="ms-1 text-body-secondary" datetime="{{ $internalFileAddedAtDate->toIso8601String() }}">{{ $formatDateTime($internalFileAddedAtDate) }}</time>
+                                        @endif
+                                        @if ($internalFileUploadedBy !== null && $internalFileUploadedBy !== '')
+                                            <span class="ms-1" aria-hidden="true">·</span>
+                                            <span class="ms-1 text-body-secondary">{{ $internalFileUploadedBy }}</span>
+                                        @endif
+                                    </span>
+                                    <a class="btn btn-hse-outline" href="{{ route('cods.internal-attachments.download', [$cod, $internalFile]) }}"
+                                        aria-label="{{ __('cod.internal_files.download_file', ['filename' => $internalFile->original_name]) }}">
+                                        <i class="bi bi-download" aria-hidden="true"></i> {{ __('ui.common.download') }}
+                                    </a>
+                                    @if ($canDeleteInternalFiles)
+                                        <button type="button" class="btn btn-outline-danger"
+                                            data-internal-attachment-delete-open
+                                            data-delete-url="{{ route('cods.internal-attachments.destroy', [$cod, $internalFile]) }}"
+                                            data-confirm-body="{{ __('cod.internal_files.confirm_body', ['filename' => $internalFile->original_name, 'number' => $cod->number]) }}"
+                                            aria-label="{{ __('cod.internal_files.delete_file', ['filename' => $internalFile->original_name]) }}">
+                                            <i class="bi bi-trash" aria-hidden="true"></i> {{ __('ui.common.delete') }}
+                                        </button>
+                                    @endif
+                                </li>
+                            @endforeach
+                        </ul>
+                    @endif
+
+                    @if ($canAddInternalFile)
+                        <form method="POST" action="{{ route('cods.internal-attachments.store', $cod) }}"
+                            enctype="multipart/form-data" class="mt-3">
+                            @csrf
+                            <div class="mb-3">
+                                <label class="form-label" for="internal-attachment-file">
+                                    {{ __('cod.internal_files.file_label') }}
+                                </label>
+                                <input type="file" name="file" id="internal-attachment-file"
+                                    class="form-control @error('file') is-invalid @enderror"
+                                    accept=".pdf,.docx,.xlsx,.png,.jpg,.jpeg"
+                                    aria-describedby="internal-attachment-file-help @error('file') internal-attachment-file-error @enderror"
+                                    @error('file') aria-invalid="true" @enderror
+                                    @if ($errors->has('file')) autofocus @endif>
+                                <div id="internal-attachment-file-help" class="form-text">
+                                    {{ __('cod.internal_files.allowed_hint') }}
+                                </div>
+                                @error('file')
+                                    <div id="internal-attachment-file-error" class="invalid-feedback d-block">
+                                        <i class="bi bi-exclamation-octagon-fill" aria-hidden="true"></i> {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+                            <button type="submit" class="btn btn-hse">
+                                <i class="bi bi-upload" aria-hidden="true"></i> {{ __('cod.internal_files.submit') }}
+                            </button>
+                        </form>
+                    @endif
+
+                </section>
+
+                @include('cods.partials.internal-attachment-delete-modal')
+            @endcan
+
             @if ($comments !== null)
                 <section class="hse-card mt-3 mt-lg-4" aria-labelledby="comments-title">
                     <h2 class="hse-card__title" id="comments-title">{{ __('cod.show.comments_title') }}</h2>

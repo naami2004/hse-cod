@@ -86,6 +86,17 @@ class Cod extends Model
         return $this->hasMany(CodAttachment::class)->orderBy('sort_order');
     }
 
+    /**
+     * Internal HSE files: only ever loaded in the privileged branch of the
+     * COD detail view (see CodController::show). Never eager-load elsewhere.
+     */
+    public function internalAttachments(): HasMany
+    {
+        return $this->hasMany(CodInternalAttachment::class)
+            ->orderBy('created_at')
+            ->orderBy('id');
+    }
+
     public function comments(): HasMany
     {
         return $this->hasMany(CodComment::class);

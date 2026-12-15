@@ -4,6 +4,34 @@ All notable changes to the HSE-COD portable Docker image are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ·
 Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.0.4] - 2026-12-15
+
+### Added
+
+- **Internal COD file attachments (admin/inspector only).** Privileged users
+  (administrators and HSE inspectors) can attach internal files to any COD on
+  its detail page: upload, download and delete, with an audit trail
+  (`cod.internal_attachment.added` / `cod.internal_attachment.deleted`).
+  Files are stored on the private disk outside `public/`; guests, plain users
+  and department-link previews never see the section or the files. Uploads
+  are validated against a type allowlist (including a structural OOXML check
+  for Office documents); there is no application-level size or count cap.
+
+### Security
+
+- **Upload hardening (SEC-24 to SEC-27).** Existence oracle removed:
+  plain users always receive 403 and authorized cross-COD/missing ids a
+  uniform 404 (SEC-24). Office documents are validated structurally
+  (`[Content_Types].xml` Override + main-part content type), not by substring
+  search (SEC-25). The uncompressed `[Content_Types].xml` entry is size-bound
+  before inflation (SEC-26). Per-user throttles on the store/delete and
+  download routes (SEC-27).
+
+### Fixed
+
+- Guest locale fixes carried over from the v1.0.3 respin: the anonymous COD
+  form and the account-less department-link page honour the selected language.
+
 ## [1.0.3] - 2026-12-13
 
 ### Fixed

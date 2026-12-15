@@ -63,4 +63,21 @@ class CodPolicy
     {
         return $user->canViewAllCods();
     }
+
+    // Internal attachments: role only, never the plain-user creator via
+    // view(), and no status condition at any COD status.
+    public function viewInternalAttachments(User $user, Cod $cod): bool
+    {
+        return $user->canViewAllCods();
+    }
+
+    public function addInternalAttachment(User $user, Cod $cod): bool
+    {
+        return $user->canViewAllCods();
+    }
+
+    public function deleteInternalAttachment(User $user, Cod $cod): bool
+    {
+        return $user->canViewAllCods();
+    }
 }

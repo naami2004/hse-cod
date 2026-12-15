@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCodRequest;
 use App\Http\Requests\UpdateCodRequest;
+use App\Models\AuditLog;
 use App\Models\Cod;
 use App\Models\CodStatus;
 use App\Models\CodType;
@@ -193,6 +194,9 @@ class CodController extends Controller
 
         $number = $cod->number;
         $paths = $cod->attachments()->pluck('path')->all();
+        // Internal files cascade as rows; collect bytes before the
+        // transaction and remove them after the commit (below).
+        $paths = array_merge($paths, $cod->internalAttachments()->pluck('path')->all());
 
         DB::transaction(function () use ($request, $cod, $audit, $number): void {
             $audit->log(
@@ -261,6 +265,57 @@ class CodController extends Controller
         // Internal HSE comments are never loaded for a plain user (spec §8.4).
         if ($privileged) {
             $cod->load(['comments' => fn ($query) => $query->orderBy('created_at'), 'comments.user']);
+            // Internal attachments exist only for admin / hse_inspector:
+            // null for everyone else (comments pattern).
+            $cod->load('internalAttachments.uploadedBy');
+        }
+
+        // Per-attachment "added" date for the detail page, from the audit
+        // trail (rows stay in the DB; deleted-file entries are not rendered).
+        // Prefer the attachment id in the payload; legacy payloads without
+        // internal_attachment_id fall back to original_name. Null when not
+        // privileged; per-attachment null when no 'added' entry matches.
+        $internalAttachmentAddedAt = null;
+        if ($privileged) {
+            $addedById = [];
+            $legacyByName = [];
+            $addedAudits = AuditLog::query()
+                ->where('auditable_type', Cod::class)
+                ->where('auditable_id', $cod->getKey())
+                ->where('action', 'cod.internal_attachment.added')
+                ->orderBy('created_at')
+                ->orderBy('id')
+                ->get();
+            foreach ($addedAudits as $entry) {
+                $values = is_array($entry->new_values) ? $entry->new_values : [];
+                $attachmentId = $values['internal_attachment_id'] ?? null;
+                if (is_numeric($attachmentId)) {
+                    $addedById[(int) $attachmentId] ??= $entry->created_at;
+                } elseif (is_string($values['original_name'] ?? null)) {
+                    $legacyByName[$values['original_name']][] = $entry->created_at;
+                }
+            }
+            $internalAttachmentAddedAt = [];
+            foreach ($cod->internalAttachments as $attachment) {
+                $key = $attachment->getKey();
+                if (array_key_exists($key, $addedById)) {
+                    $internalAttachmentAddedAt[$key] = $addedById[$key];
+                } elseif (! empty($legacyByName[$attachment->original_name])) {
+                    $internalAttachmentAddedAt[$key] = array_shift($legacyByName[$attachment->original_name]);
+                } else {
+                    $internalAttachmentAddedAt[$key] = null;
+                }
+            }
+        }
+
+        // Per-attachment uploader display name, privileged viewers only:
+        // null per attachment when the uploader account no longer exists.
+        $internalAttachmentUploadedBy = null;
+        if ($privileged) {
+            $internalAttachmentUploadedBy = [];
+            foreach ($cod->internalAttachments as $attachment) {
+                $internalAttachmentUploadedBy[$attachment->getKey()] = $attachment->uploadedBy?->display_name;
+            }
         }
 
         $departmentLink = $privileged ? $cod->activeDepartmentLink : null;
@@ -281,6 +336,11 @@ class CodController extends Controller
                 ? route('department-link.show', $departmentLinkToken)
                 : ($departmentLink !== null ? $links->displayUrl($departmentLink) : null),
             'departments' => $privileged ? $this->activeDepartments() : collect(),
+            'internalAttachments' => $privileged ? $cod->internalAttachments : null,
+            'internalAttachmentAddedAt' => $internalAttachmentAddedAt,
+            'internalAttachmentUploadedBy' => $internalAttachmentUploadedBy,
+            'canAddInternalAttachment' => $privileged && $user->can('addInternalAttachment', $cod),
+            'canDeleteInternalAttachments' => $privileged && $user->can('deleteInternalAttachment', $cod),
             'maxLength' => (int) config('cod.text_max_length', 300),
         ]);
     }
