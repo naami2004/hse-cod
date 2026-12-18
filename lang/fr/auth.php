@@ -38,6 +38,7 @@ return [
             'current' => 'Mot de passe actuel',
             'new' => 'Nouveau mot de passe',
             'confirm' => 'Confirmer le nouveau mot de passe',
+            'min_hint' => '12 caractères minimum.',
             'save' => 'Enregistrer',
             'current_invalid' => 'Le mot de passe actuel est incorrect.',
             'updated' => 'Votre mot de passe a été mis à jour avec succès.',

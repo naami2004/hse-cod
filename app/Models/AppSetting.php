@@ -31,6 +31,10 @@ class AppSetting extends Model
 
     public const KEY_NOTIFY_LAUREATE_THANKS = 'notify_laureate_thanks';
 
+    public const KEY_SYSLOG_ENABLED = 'syslog_enabled';
+
+    public const KEY_SYSLOG_SERVER = 'syslog_server';
+
     protected $fillable = [
         'key',
         'value',

@@ -107,5 +107,9 @@ return [
         'notify_inspectors' => 'Aux inspecteurs HSE : nouvelle COD déclarée',
         'notify_admins' => 'Aux administrateurs : COD clôturée',
         'notify_laureate_thanks' => 'E-mail de remerciement aux lauréats (à la clôture)',
+        'syslog_title' => 'Syslog (alertes de sécurité)',
+        'syslog_enabled' => 'Envoyer les événements de sécurité via Syslog',
+        'syslog_server' => 'Serveur Syslog',
+        'syslog_help' => 'Protocole : Syslog sur TCP, port 5140. L\'application envoie les événements de sécurité au service syslog local (rsyslog), qui les transfère vers ce serveur.',
     ],
 ];

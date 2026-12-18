@@ -23,8 +23,8 @@ class ChangePasswordRequest extends FormRequest
     public function rules(): array
     {
         return [
-            'current_password' => ['required', 'string'],
-            'password' => ['required', 'string', 'confirmed', 'min:8'],
+            'current_password' => ['required', 'string', 'current_password'],
+            'password' => ['required', 'string', 'confirmed', 'min:12'],
         ];
     }
 
@@ -39,7 +39,7 @@ class ChangePasswordRequest extends FormRequest
             'password.required' => 'Le nouveau mot de passe est requis.',
             'password.string' => 'Le nouveau mot de passe doit être une chaîne de caractères.',
             'password.confirmed' => 'La confirmation du mot de passe ne correspond pas.',
-            'password.min' => 'Le nouveau mot de passe doit contenir au moins 8 caractères.',
+            'password.min' => 'Le nouveau mot de passe doit contenir au moins 12 caractères.',
         ];
     }
 }

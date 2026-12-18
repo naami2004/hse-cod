@@ -11,7 +11,7 @@ queue worker + MariaDB): no host PHP installation is required.
 
 ## Quick start
 cp .env.example .env   # fill DB_PASSWORD / DB_ROOT_PASSWORD
-docker compose up -d   # pulls naami2000/fossnaami:v1.0.1 + mariadb automatically
+docker compose up -d   # pulls naami2000/fossnaami:v1.0.5 + mariadb automatically
 open http://IP-ADDRESS:8080 — the first-run banner in the app logs shows the exact setup URL
 
 ## Overview
@@ -36,6 +36,42 @@ HSE-COD is a web application designed to:
 - **Laureates program**: Admin-managed recognition program with ranked winners
 - **Career accounts**: local inspectors managed by administrators, plus an
   optional Active Directory (LDAP bind) login configured in the setup wizard
+- **Internal attachments** (v1.0.5): inspectors and administrators can attach
+  internal files to a COD (details below)
+- **Syslog forwarding** (v1.0.5): optional auth-event forwarding to Graylog
+  (details below)
+
+## Application notes (v1.0.5)
+
+**Internal attachments.** HSE inspectors and administrators can add, download
+and delete internal files on any COD, at any status. Allowed types:
+`pdf`, `docx`, `xlsx`, `png`, `jpg`, `jpeg` (extension and detected MIME must
+agree; double extensions are rejected). There is no application size cap -
+the container/host PHP `upload_max_filesize` / `post_max_size` are the only
+ceilings. Files live on the private disk, are never included in search or
+exports, and every add/delete is audited. On the COD page each file shows as
+`Filename -> date - Uploader`, and the filename itself is a download link.
+Plain users and guests never see this section.
+
+**Syslog forwarding (optional, off by default).** Auth security events
+(failed/succeeded logins, password changes) can be forwarded to Graylog.
+Two gates must both be on: the environment kill-switch
+`HSE_SECURITY_SYSLOG_ENABLED=true` (plus `HSE_SECURITY_SYSLOG_FACILITY=local0`,
+`HSE_SECURITY_SYSLOG_LEVEL=info`) **and** Administration → Settings →
+Syslog forwarding (switch + collector host/IP, no scheme/port/path). The
+application only writes to the local syslog socket; delivery to Graylog is
+done by `rsyslog` on the host over **TCP 5140** (Syslog TCP input, RFC 5424,
+expand structured data). In the Docker stack this means mounting the host
+syslog socket / running an rsyslog forwarder sidecar - see the IT
+Administration Guide §15 for the exact `omfwd` rule, canary commands and
+rollback. `audit_logs` in the database remains the source of truth.
+
+**Password policy.** Profile password changes now verify the current
+password, require **12 characters minimum** (hint shown under the field),
+rotate the remember token, regenerate the session, are throttled
+(5/min) and audited (`profile.password.changed`, username only). Directory
+(AD) accounts cannot use the form: the menu entry is hidden and the server
+refuses with 403 - AD users change their password in AD.
 
 ## Screenshots
 
@@ -77,7 +113,7 @@ cp .env.example .env
 # Fill in the secrets (never commit a real .env):
 #   DB_PASSWORD, DB_ROOT_PASSWORD  -> openssl rand -hex 24   (two different values)
 #   APP_KEY                        -> base64:$(openssl rand -base64 32)
-docker compose up -d             # pulls naami2000/fossnaami:v1.0.4 + mariadb automatically
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.5 + mariadb automatically
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose ps            # wait until app/worker show (healthy)
@@ -296,7 +332,7 @@ the problem.
 
 ```bash
 # Export the application image (the database image is public):
-docker save naami2000/fossnaami:v1.0.4 | gzip > hse-cod_latest.tar.gz
+docker save naami2000/fossnaami:v1.0.5 | gzip > hse-cod_latest.tar.gz
 sha256sum hse-cod_latest.tar.gz > hse-cod_latest.tar.gz.sha256
 
 # Clean-machine install from the tarball (compose file + .env as in §2):
@@ -305,9 +341,9 @@ gzip -dc hse-cod_latest.tar.gz | docker load
 docker compose up -d --no-build
 
 # Optional: publish to a private registry
-docker tag naami2000/fossnaami:v1.0.4 registry.example.local/fossnaami:1.0.4
-docker push registry.example.local/fossnaami:1.0.4
-# then set APP_IMAGE_TAG=1.0.4 and image: registry.example.local/fossnaami:${APP_IMAGE_TAG}
+docker tag naami2000/fossnaami:v1.0.5 registry.example.local/fossnaami:1.0.5
+docker push registry.example.local/fossnaami:1.0.5
+# then set APP_IMAGE_TAG=1.0.5 and image: registry.example.local/fossnaami:${APP_IMAGE_TAG}
 ```
 
 ## 12. Troubleshooting
@@ -387,7 +423,7 @@ Copyright © 2026 Hichem Naami. Licensed under the Apache License, Version 2.0
 
 ```bash
 cp .env.example .env   # secrets : openssl rand -hex 24 ; APP_KEY : base64:$(openssl rand -base64 32)
-docker compose up -d             # pulls naami2000/fossnaami:v1.0.4 + mariadb automatically
+docker compose up -d             # pulls naami2000/fossnaami:v1.0.5 + mariadb automatically
 # Contributors: build from source with
 #   docker compose -f docker-compose.yml -f docker-compose.build.yml up -d --build
 docker compose logs app   # bannière colorée avec l'URL du wizard au premier démarrage

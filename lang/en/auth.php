@@ -38,6 +38,7 @@ return [
             'current' => 'Current password',
             'new' => 'New password',
             'confirm' => 'Confirm new password',
+            'min_hint' => 'Minimum 12 characters.',
             'save' => 'Save',
             'current_invalid' => 'The current password is incorrect.',
             'updated' => 'Your password has been updated successfully.',

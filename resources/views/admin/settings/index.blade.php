@@ -53,6 +53,25 @@
                 </div>
             @endforeach
 
+            <h2 class="h5 mt-4">{{ __('admin.settings_page.syslog_title') }}</h2>
+
+            <div class="form-check form-switch mb-2">
+                <input class="form-check-input" type="checkbox" role="switch"
+                    id="settings-syslog_enabled" name="syslog_enabled" value="1"
+                    @checked(($settings['syslog_enabled'] ?? '0') == '1')>
+                <label class="form-check-label" for="settings-syslog_enabled">{{ __('admin.settings_page.syslog_enabled') }}</label>
+            </div>
+            @error('syslog_enabled')
+                <div class="invalid-feedback d-block">{{ $message }}</div>
+            @enderror
+
+            <x-form.input name="syslog_server"
+                :label="__('admin.settings_page.syslog_server')"
+                :value="$settings['syslog_server'] ?? ''"
+                :maxlength="255"
+                placeholder="192.168.1.10"
+                :help="__('admin.settings_page.syslog_help')" />
+
             <div class="mb-3 mt-3">
                 <label class="form-label" for="settings-logo">{{ __('admin.settings_page.company_logo') }}</label>
                 <input type="file" class="form-control" id="settings-logo" name="company_logo"

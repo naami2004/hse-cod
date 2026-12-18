@@ -2,8 +2,19 @@
 
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
+use Monolog\Handler\SyslogHandler;
 use Monolog\Handler\SyslogUdpHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
+
+// AUTH-ONLY syslog security forwarding (study §6.2): the `security` channel
+// talks to the host-local syslog socket only (facility local0, program
+// hse-cod); rsyslog on the host forwards it to the Graylog collector — the
+// application never dials the collector itself. Disabled by default: while
+// HSE_SECURITY_SYSLOG_ENABLED is not true the channel is a null handler and
+// the forwarder's enabled-check emits nothing. The extra `enabled`,
+// `facility` and `level` keys document the defaults in both branches (the
+// null driver ignores them); the forwarder reads `enabled` at runtime.
+$securitySyslogEnabled = filter_var(env('HSE_SECURITY_SYSLOG_ENABLED', false), FILTER_VALIDATE_BOOLEAN);
 
 return [
 
@@ -110,6 +121,31 @@ return [
             'level' => env('LOG_LEVEL', 'debug'),
             'facility' => env('LOG_SYSLOG_FACILITY', LOG_USER),
             'replace_placeholders' => true,
+        ],
+
+        // NOTE: the `monolog` driver (not `syslog`) is required here: Laravel's
+        // syslog driver hardcodes the SyslogHandler ident from app.name
+        // (Str::snake(app.name, '-')), giving programname
+        // `g-t-f-t-h-s-e--c-o-d`, which the rsyslog filter
+        // `$programname == 'hse-cod'` can never match (D1). Passing the
+        // handler explicitly pins ident `hse-cod` end-to-end (openlog tag).
+        'security' => $securitySyslogEnabled ? [
+            'driver' => 'monolog',
+            'handler' => SyslogHandler::class,
+            'handler_with' => [
+                'ident' => 'hse-cod',
+                'facility' => env('HSE_SECURITY_SYSLOG_FACILITY', 'local0'),
+            ],
+            'level' => env('HSE_SECURITY_SYSLOG_LEVEL', 'info'),
+            'facility' => env('HSE_SECURITY_SYSLOG_FACILITY', 'local0'),
+            'processors' => [PsrLogMessageProcessor::class],
+            'enabled' => true,
+        ] : [
+            'driver' => 'monolog',
+            'handler' => NullHandler::class,
+            'level' => env('HSE_SECURITY_SYSLOG_LEVEL', 'info'),
+            'facility' => env('HSE_SECURITY_SYSLOG_FACILITY', 'local0'),
+            'enabled' => false,
         ],
 
         'errorlog' => [

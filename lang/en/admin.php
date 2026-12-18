@@ -107,5 +107,9 @@ return [
         'notify_inspectors' => 'To HSE inspectors: new COD reported',
         'notify_admins' => 'To administrators: COD closed',
         'notify_laureate_thanks' => 'Thank-you e-mail to laureates (on period closure)',
+        'syslog_title' => 'Syslog (security alerts)',
+        'syslog_enabled' => 'Send security events via Syslog',
+        'syslog_server' => 'Syslog server',
+        'syslog_help' => 'Protocol: Syslog over TCP, port 5140. The application sends security events to the local syslog service (rsyslog), which forwards them to this server.',
     ],
 ];

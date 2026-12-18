@@ -126,4 +126,41 @@ class AttachmentUploadTest extends TestCase
         auth()->logout();
         $this->get($url)->assertRedirect(route('login'));
     }
+
+    public function test_sec33_photo_download_has_no_existence_oracle_for_unauthorized_users(): void
+    {
+        $owner = User::factory()->create();
+        $stranger = User::factory()->create();
+        $inspector = User::factory()->inspector()->create();
+
+        $this->actingAs($owner)->post(route('cods.store'), $this->validPayload([
+            'photos' => [UploadedFile::fake()->image('fuite.jpg', 30, 30)],
+        ]));
+
+        $cod = Cod::query()->sole();
+        $attachment = $cod->attachments->first();
+        $other = Cod::factory()->create(['initiator_id' => $owner->getKey()]);
+
+        // Unauthorized plain user: existing and missing ids are both 403.
+        $this->actingAs($stranger)
+            ->get(route('cods.attachments.show', [$cod, $attachment]))->assertForbidden();
+        $this->actingAs($stranger)
+            ->get(route('cods.attachments.show', [$cod, 999999]))->assertForbidden();
+        $this->actingAs($stranger)
+            ->get(route('cods.attachments.show', [$other, $attachment]))->assertForbidden();
+
+        // Authorized: own photo 200, missing and cross-COD ids 404.
+        $this->actingAs($owner)
+            ->get(route('cods.attachments.show', [$cod, $attachment]))->assertOk();
+        $this->actingAs($owner)
+            ->get(route('cods.attachments.show', [$cod, 999999]))->assertNotFound();
+        $this->actingAs($owner)
+            ->get(route('cods.attachments.show', [$other, $attachment]))->assertNotFound();
+        $this->actingAs($inspector)
+            ->get(route('cods.attachments.show', [$cod, 999999]))->assertNotFound();
+        $this->actingAs($inspector)
+            ->get(route('cods.attachments.show', [$other, $attachment]))->assertNotFound();
+        $this->actingAs($inspector)
+            ->get(route('cods.attachments.show', [$cod, $attachment]))->assertOk();
+    }
 }

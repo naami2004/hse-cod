@@ -31,9 +31,11 @@
                 <div class="mb-3">
                     <label class="form-label" for="password">{{ __('auth.profile.password.new') }}</label>
                     <input type="password" class="form-control @error('password') is-invalid @enderror"
-                        id="password" name="password" required autocomplete="new-password">
+                        id="password" name="password" required autocomplete="new-password"
+                        aria-describedby="password-help @error('password') password-error @enderror">
+                    <div id="password-help" class="form-text">{{ __('auth.profile.password.min_hint') }}</div>
                     @error('password')
-                        <div class="invalid-feedback">{{ $message }}</div>
+                        <div id="password-error" class="invalid-feedback">{{ $message }}</div>
                     @enderror
                 </div>
 

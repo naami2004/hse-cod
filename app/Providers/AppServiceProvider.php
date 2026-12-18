@@ -55,6 +55,18 @@ class AppServiceProvider extends ServiceProvider
             ];
         });
 
+        // Profile password change (SEC-31): 5/min per authenticated user,
+        // mirroring the login limiter's per-identity budget.
+        RateLimiter::for('profile-password', function (Request $request) {
+            $key = $request->user()?->getKey();
+
+            return Limit::perMinute(5)->by(
+                $key !== null
+                    ? 'profile-password|user|'.$key
+                    : 'profile-password|ip|'.$request->ip()
+            );
+        });
+
         // Account-less department link (spec §8.8): tokens are long and random,
         // the limit mostly protects against scanning and accidental loops.
         RateLimiter::for('department-link', function (Request $request) {

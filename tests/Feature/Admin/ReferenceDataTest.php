@@ -327,6 +327,128 @@ class ReferenceDataTest extends TestCase
         $this->assertDatabaseHas('audit_logs', ['action' => 'admin.settings.updated']);
     }
 
+    public function test_syslog_settings_are_saved_and_audited(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->settingsPayload([
+                AppSetting::KEY_SYSLOG_ENABLED => '1',
+                AppSetting::KEY_SYSLOG_SERVER => '10.100.0.5',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('1', AppSetting::getValue(AppSetting::KEY_SYSLOG_ENABLED));
+        $this->assertSame('10.100.0.5', AppSetting::getValue(AppSetting::KEY_SYSLOG_SERVER));
+
+        $enabled = AppSetting::query()->where('key', AppSetting::KEY_SYSLOG_ENABLED)->firstOrFail();
+        $server = AppSetting::query()->where('key', AppSetting::KEY_SYSLOG_SERVER)->firstOrFail();
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'admin.settings.updated',
+            'auditable_type' => AppSetting::class,
+            'auditable_id' => $enabled->getKey(),
+        ]);
+        $this->assertDatabaseHas('audit_logs', [
+            'action' => 'admin.settings.updated',
+            'auditable_type' => AppSetting::class,
+            'auditable_id' => $server->getKey(),
+        ]);
+
+        // Unchecked switch: syslog_enabled absent from the request saves '0',
+        // and a hostname is an accepted server value.
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->settingsPayload([
+                AppSetting::KEY_SYSLOG_SERVER => 'graylog.internal',
+            ]))
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('0', AppSetting::getValue(AppSetting::KEY_SYSLOG_ENABLED));
+        $this->assertSame('graylog.internal', AppSetting::getValue(AppSetting::KEY_SYSLOG_SERVER));
+    }
+
+    public function test_syslog_server_accepts_ip_and_hostname_and_rejects_invalid_values(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        foreach (['10.100.0.28', 'graylog', 'graylog.internal.example', '2001:db8::1', '::1'] as $valid) {
+            $this->actingAs($admin)
+                ->put(route('admin.settings.update'), $this->settingsPayload([
+                    AppSetting::KEY_SYSLOG_ENABLED => '1',
+                    AppSetting::KEY_SYSLOG_SERVER => $valid,
+                ]))
+                ->assertSessionHasNoErrors();
+            $this->assertSame($valid, AppSetting::getValue(AppSetting::KEY_SYSLOG_SERVER));
+        }
+
+        foreach ([
+            'https://graylog.internal:514',
+            'tcp://10.100.0.5',
+            '10.100.0.5:514',
+            'graylog.internal:514',
+            '10.100.0.5/path',
+            'graylog internal',
+            // Note: no leading-space case — Laravel's TrimStrings middleware
+            // trims outer whitespace before validation, so only inner
+            // spaces/garbage are rejectable at this layer.
+            'not a host!!',
+            '999.999.999.999',
+            'bad_host',
+            '-graylog.internal',
+        ] as $invalid) {
+            $this->actingAs($admin)
+                ->put(route('admin.settings.update'), $this->settingsPayload([
+                    AppSetting::KEY_SYSLOG_SERVER => $invalid,
+                ]))
+                ->assertSessionHasErrors(AppSetting::KEY_SYSLOG_SERVER);
+        }
+
+        // Nothing invalid was persisted over the last valid value (::1).
+        $this->assertSame('::1', AppSetting::getValue(AppSetting::KEY_SYSLOG_SERVER));
+    }
+
+    public function test_syslog_server_is_required_when_syslog_is_enabled(): void
+    {
+        $admin = User::factory()->admin()->create();
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->settingsPayload([
+                AppSetting::KEY_SYSLOG_ENABLED => '1',
+                AppSetting::KEY_SYSLOG_SERVER => '',
+            ]))
+            ->assertSessionHasErrors(AppSetting::KEY_SYSLOG_SERVER);
+
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->settingsPayload([
+                AppSetting::KEY_SYSLOG_ENABLED => '1',
+            ]))
+            ->assertSessionHasErrors(AppSetting::KEY_SYSLOG_SERVER);
+
+        // Disabled with an empty server is fine.
+        $this->actingAs($admin)
+            ->put(route('admin.settings.update'), $this->settingsPayload([
+                AppSetting::KEY_SYSLOG_SERVER => '',
+            ]))
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame('0', AppSetting::getValue(AppSetting::KEY_SYSLOG_ENABLED));
+        $this->assertSame('', AppSetting::getValue(AppSetting::KEY_SYSLOG_SERVER));
+    }
+
+    /**
+     * @param  array<string, mixed>  $extra
+     * @return array<string, mixed>
+     */
+    private function settingsPayload(array $extra = []): array
+    {
+        return array_merge([
+            'cod_number_pattern' => 'HSE/{YYYY}/{SEQ:6}',
+            'default_theme' => 'night',
+            'department_link_ttl_days' => 14,
+        ], $extra);
+    }
+
     public function test_the_company_logo_can_be_uploaded(): void
     {
         Storage::fake('public');

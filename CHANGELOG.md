@@ -4,6 +4,51 @@ All notable changes to the HSE-COD portable Docker image are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) ·
 Versioning: [Semantic Versioning](https://semver.org/).
 
+## [1.0.5] - 2026-12-18
+
+Post-v1.0.4 changes only. (v1.0.3 guest-locale respin and v1.0.4 internal
+attachments + SEC-24..27 hardening are documented with those releases.)
+
+### Added
+
+- **Internal attachment refinements (UI).** On the COD detail page each
+  internal file now shows `Filename -> date - Uploader` inline, and the
+  filename is a theme-aware download link (same route as the Download
+  button, underline on hover/focus). The former on-page audit history block
+  was removed; the audit trail in the database is unchanged.
+- **Syslog security forwarding (disabled by default).** Auth-only catalogue
+  (`auth.login.failed`, `auth.login.succeeded`, `profile.password.changed`)
+  dual-written to the local syslog socket (facility `local0`, ident
+  `hse-cod`) and forwarded by the host `rsyslog` to Graylog over TCP 5140
+  (RFC 5424). Requires both gates: `HSE_SECURITY_SYSLOG_ENABLED=true` in the
+  environment **and** Administration → Settings → Syslog forwarding
+  (switch + collector host/IP). No secrets are emitted; forwarder failures
+  never affect the request or `audit_logs`.
+
+### Changed
+
+- **COD numbering safeguards.** `CodFactory` now refuses to write outside a
+  `*_test` database (factories are excluded from the runtime image; this is
+  a defence-in-depth guard). Deleting a COD raises the numbering floor, so
+  a deleted number is never reused. Default pattern remains configurable in
+  Administration → Settings (`{YYYY}-{SEQ:4}` on production).
+
+### Security
+
+- **SEC-31:** profile password change verifies the current password,
+  requires `min:12` (with on-form hint), rotates `remember_token`,
+  regenerates the session, is throttled (5/min) and audited
+  (`profile.password.changed`). Directory (AD) accounts get 403 and the
+  menu entry is hidden for them.
+- **SEC-32:** dependency patch window - Laravel 12.75 → 12.77.0, Guzzle
+  7.19.1, FPDI 2.6.12, Symfony 7.4.27 batch; `composer audit` = 0
+  advisories. Backup/rollback via the pre-patch `composer.lock` copy.
+- **SEC-24 / SEC-33:** attachment download/delete controllers authorise
+  before resolving ids - unauthorised callers receive a uniform 403,
+  authorised callers a scoped 404 (no existence oracle).
+- Guest pages (anonymous COD, department links) honour the selected UI
+  language (already shipped in the v1.0.3 respin; unchanged here).
+
 ## [1.0.4] - 2026-12-15
 
 ### Added

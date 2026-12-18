@@ -107,5 +107,9 @@ return [
         'notify_inspectors' => 'إلى مفتشي HSE: التصريح ببطاقة جديدة',
         'notify_admins' => 'إلى المشرفين: إغلاق البطاقة',
         'notify_laureate_thanks' => 'البريد الإلكتروني للشكر إلى الفائزين (عند إغلاق الفترة)',
+        'syslog_title' => 'Syslog (تنبيهات أمنية)',
+        'syslog_enabled' => 'إرسال الأحداث الأمنية عبر Syslog',
+        'syslog_server' => 'خادم Syslog',
+        'syslog_help' => 'البروتوكول: Syslog عبر TCP، المنفذ 5140. يرسل التطبيق الأحداث الأمنية إلى خدمة Syslog المحلية (rsyslog) التي تحوّلها إلى هذا الخادم.',
     ],
 ];

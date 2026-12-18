@@ -4,7 +4,6 @@ namespace App\Http\Controllers;
 
 use App\Http\Requests\StoreCodInternalAttachmentRequest;
 use App\Models\Cod;
-use App\Models\CodInternalAttachment;
 use App\Services\CodInternalAttachmentService;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
@@ -40,16 +39,18 @@ class CodInternalAttachmentController extends Controller
     /**
      * Stream an internal file as a forced download.
      *
-     * SEC-24: authorization is checked BEFORE any id resolution, so an
-     * unauthorized role always gets 403 (existing and missing ids alike);
+     * SEC-24: authorization is checked BEFORE any attachment resolution, so
+     * an unauthorized role always gets 403 (existing and missing ids alike);
      * an authorized caller gets a scoped 404 for a missing id or a file
      * belonging to another COD. No implicit-binding existence oracle.
      */
     public function download(Request $request, int $cod, int $internalAttachment): StreamedResponse
     {
-        Gate::authorize('viewInternalAttachments', $this->resolveAuthorizedCod($request, $cod));
+        $codModel = $this->resolveAuthorizedCod($request, $cod);
 
-        $attachment = $this->resolveScopedAttachment($cod, $internalAttachment);
+        Gate::authorize('viewInternalAttachments', $codModel);
+
+        $attachment = $codModel->internalAttachments()->findOrFail($internalAttachment);
 
         $disk = Storage::disk($attachment->disk);
 
@@ -72,7 +73,7 @@ class CodInternalAttachmentController extends Controller
 
         Gate::authorize('deleteInternalAttachment', $codModel);
 
-        $attachment = $this->resolveScopedAttachment($cod, $internalAttachment);
+        $attachment = $codModel->internalAttachments()->findOrFail($internalAttachment);
 
         $service->remove($codModel, $attachment, $request->user(), $request);
 
@@ -93,17 +94,6 @@ class CodInternalAttachmentController extends Controller
         abort_unless($request->user()?->canViewAllCods() ?? false, 403);
 
         return Cod::query()->findOrFail($cod);
-    }
-
-    /**
-     * Scoped lookup: a missing id and another COD's file are the same 404.
-     */
-    private function resolveScopedAttachment(int $cod, int $internalAttachment): CodInternalAttachment
-    {
-        return CodInternalAttachment::query()
-            ->whereKey($internalAttachment)
-            ->where('cod_id', $cod)
-            ->firstOrFail();
     }
 
     /**

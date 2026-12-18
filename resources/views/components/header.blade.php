@@ -69,11 +69,13 @@
                         @endif
                     </li>
                     <li><hr class="dropdown-divider"></li>
-                    <li>
-                        <a class="dropdown-item" href="{{ \Illuminate\Support\Facades\Route::has('profile.password.edit') ? route('profile.password.edit') : url('/profile/password') }}">
-                            <i class="bi bi-person-gear me-2" aria-hidden="true"></i>{{ __('ui.header.profile') }}
-                        </a>
-                    </li>
+                    @if ($currentUser->is_local_admin || empty($currentUser->ad_guid))
+                        <li>
+                            <a class="dropdown-item" href="{{ \Illuminate\Support\Facades\Route::has('profile.password.edit') ? route('profile.password.edit') : url('/profile/password') }}">
+                                <i class="bi bi-person-gear me-2" aria-hidden="true"></i>{{ __('ui.header.profile') }}
+                            </a>
+                        </li>
+                    @endif
                     <li>
                         <form method="POST" action="{{ $logoutUrl }}">
                             @csrf

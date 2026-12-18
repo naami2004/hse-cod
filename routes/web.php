@@ -77,7 +77,9 @@ Route::middleware('locale')->group(function () {
 // Profile management (password change) for authenticated users
 Route::middleware(['auth', 'active', 'locale'])->group(function () {
     Route::get('/profile/password', [ProfileController::class, 'edit'])->name('profile.password.edit');
-    Route::post('/profile/password', [ProfileController::class, 'update'])->name('profile.password.update');
+    Route::post('/profile/password', [ProfileController::class, 'update'])
+        ->middleware('throttle:profile-password')
+        ->name('profile.password.update');
 });
 
 // Company logo uploaded in the admin settings, served without the storage symlink.
